@@ -58,6 +58,11 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
+          // Some IIIF manifests (e.g. EAP / British Library) hardcode http://
+          // image URLs. On our https origin the browser blocks them as mixed
+          // content; this directive auto-upgrades every http subresource the
+          // page (and Clover) fetches to https before the request is made.
+          { key: "Content-Security-Policy", value: "upgrade-insecure-requests" },
         ],
       },
       {
