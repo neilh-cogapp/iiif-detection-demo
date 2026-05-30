@@ -12,7 +12,7 @@ test("page loads with the welcome screen", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/chart/i);
   await expect(
-    page.getByRole("heading", { name: "IIIF colour chart detection demo" })
+    page.getByRole("heading", { name: "IIIF colour chart detection" })
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Ready to begin" })
