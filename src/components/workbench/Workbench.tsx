@@ -100,25 +100,6 @@ export function Workbench() {
     [results, isReady, detect],
   );
 
-  const handleReDetect = useCallback(async () => {
-    if (!imageSource || !isReady || isDetecting) return;
-    const id = imageSource.iiifMetadata?.id;
-    try {
-      const r = await detect(imageSource.image);
-      logDetect("redetect", id ?? "upload", imageSource.image, r);
-      if (r) {
-        if (id) {
-          setResults((prev) => ({ ...prev, [id]: r }));
-          setStatuses((s) => ({ ...s, [id]: "done" }));
-        } else {
-          setUploadResult(r);
-        }
-      }
-    } catch {
-      if (id) setStatuses((s) => ({ ...s, [id]: "error" }));
-    }
-  }, [imageSource, isReady, isDetecting, detect]);
-
   const canOpenInViewer =
     manifest !== null && manifestUrl !== null && Object.keys(results).length > 0;
 
@@ -303,14 +284,12 @@ export function Workbench() {
         modelReady={isReady}
         modelLoading={isLoading}
         busy={busy}
-        canReDetect={!!imageSource && isReady && !busy}
         onLoadManifest={handleLoadManifestUrl}
         onSelectImage={(image) => void showResultFor(image)}
         onSelectFile={handleSelectFile}
         onRunAll={handleRunAll}
         onClearManifest={handleReset}
         onModelChange={handleModelChange}
-        onReDetect={() => void handleReDetect()}
       />
 
       <main className="col-span-9 min-h-screen flex flex-col">

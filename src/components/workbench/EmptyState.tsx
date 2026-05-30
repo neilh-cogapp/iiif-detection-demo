@@ -25,17 +25,6 @@ const STEPS = [
   },
 ];
 
-function ChartMotif() {
-  return (
-    <div className="relative w-44 aspect-square shrink-0 select-none" aria-hidden="true">
-      <div className="motion-box absolute inset-0 rounded-md p-2 ring-1 ring-white/10 bg-white/[0.03]">
-        {/* Detection box, matching the app's green crop styling. */}
-        <span className="motion-box pointer-events-none absolute inset-1 rounded-md border-2 border-dashed border-green-400" />
-      </div>
-    </div>
-  );
-}
-
 export default function EmptyState({
   onLoadExample,
 }: {

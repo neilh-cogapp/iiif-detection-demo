@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Info, RefreshCw } from "lucide-react";
+import { Info } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -48,14 +48,12 @@ export interface SidebarProps {
   modelReady: boolean;
   modelLoading: boolean;
   busy: boolean;
-  canReDetect: boolean;
   onLoadManifest: (url: string) => void | Promise<void>;
   onSelectImage: (image: IIIFImage) => void;
   onSelectFile: (file: File) => void;
   onRunAll: () => void;
   onClearManifest: () => void;
   onModelChange: (model: ModelType) => void;
-  onReDetect: () => void;
 }
 
 export function Sidebar(props: SidebarProps) {
@@ -66,7 +64,7 @@ export function Sidebar(props: SidebarProps) {
       <header className="px-4 py-4 border-b flex items-start justify-between gap-2 bg-black text-white">
         <div className="min-w-0">
           <h1 className="text-base font-semibold tracking-tight">
-            IIIF colour chart detection demo
+            IIIF colour chart detection
           </h1>
           <p className="mt-0.5 text-[12px] text-white/70">
             A prototype by{" "}
@@ -81,16 +79,6 @@ export function Sidebar(props: SidebarProps) {
             .
           </p>
         </div>
-        {props.canReDetect && (
-          <button
-            type="button"
-            onClick={props.onReDetect}
-            title="Re-run detection on current image"
-            className="shrink-0 rounded-md p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          >
-            <RefreshCw className="size-4" />
-          </button>
-        )}
       </header>
 
       <div className="px-4 py-4 space-y-3">

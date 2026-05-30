@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Color chart crop detection",
+  title: "IIIF colour chart detection",
   description:
-    "Detect and crop colour calibration charts from cultural heritage images — all in the browser.",
+    "Detect and crop out colour calibration charts and similar tools from cultural heritage images — all in the browser.",
 };
 
 export default function RootLayout({
