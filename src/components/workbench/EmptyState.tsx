@@ -115,8 +115,8 @@ export default function EmptyState({
           All inference runs in the browser — any uploaded images never leave your device.
         </p>
         <p>
-          Detection isn’t perfect (sadly!) — try adjusting the confidence slider to a lower threashold if
-          charts are missed or higher if you get false positives.
+          Detection accuracy can vary — try adjusting the confidence slider lower if
+          charts are missed, or higher if you get false positives.
         </p>
       </div>
     </div>

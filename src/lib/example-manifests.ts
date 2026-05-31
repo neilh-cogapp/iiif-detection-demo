@@ -20,4 +20,9 @@ export const EXAMPLE_MANIFESTS: ExampleManifest[] = [
     source: "Natural History Museum of Denmark",
     url: "https://collections.snm.ku.dk/api/iiif/object/NHMD1689092/manifest",
   },
+  {
+    label: "Isurolamna Cappetta, 1976",
+    source: "Natural History Museum of Denmark",
+    url: "https://collections.snm.ku.dk/api/iiif/object/NHMD1651659/manifest",
+  },
 ];

@@ -139,9 +139,7 @@ function StatHud({
 }) {
   return (
     <div className="fixed bottom-6 right-6 z-20 w-64 rounded-xl border bg-card/95 backdrop-blur-sm shadow-lg p-4 space-y-3 text-sm">
-      <p className="font-medium text-xs uppercase tracking-wide text-muted-foreground">
-        Batch summary
-      </p>
+      <p className="font-medium text-xs uppercase tracking-wide text-muted-foreground">Batch summary</p>
 
       <ul className="space-y-1.5 text-sm">
         <li className="flex items-center gap-2">
@@ -166,17 +164,15 @@ function StatHud({
       <div className="border-t pt-3 space-y-1.5">
         <div className="flex items-center justify-between">
           <Label htmlFor="cs-conf" className="text-xs text-muted-foreground whitespace-nowrap">
-            Min confidence
+            Model confidence
           </Label>
-          <span className="text-xs tabular-nums text-muted-foreground w-9 text-right">
-            {(confThreshold * 100).toFixed(0)}%
-          </span>
+          <span className="text-xs tabular-nums text-muted-foreground w-9 text-right">{(confThreshold * 100).toFixed(0)}%</span>
         </div>
         <input
           id="cs-conf"
           type="range"
           min={0.05}
-          max={0.95}
+          max={1}
           step={0.05}
           value={confThreshold}
           onChange={(e) => onConfThresholdChange(Number(e.target.value))}

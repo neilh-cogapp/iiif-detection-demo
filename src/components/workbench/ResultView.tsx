@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { Check, Copy, Loader2 } from "lucide-react";
+import { Check, Copy, Crop, Loader2, RotateCcw } from "lucide-react";
 
 import { CropPreview } from "@/components/workbench/CropPreview";
 import { DetectionCanvas } from "@/components/shared/DetectionCanvas";
@@ -9,10 +9,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { type IIIFManifest } from "@/lib/iiif";
 import { buildAnnotationPage } from "@/lib/iiif-annotations";
 import { confidenceColor } from "@/lib/confidence";
-import { suggestCrop } from "@/lib/crop";
+import { bboxToCropSuggestion, suggestCrop } from "@/lib/crop";
+import { isSegmentModelLoaded, type SegmentResult } from "@/lib/segment-crop";
 import type { DetectionResult } from "@/types/detection";
 import { ImageSource } from "@/types/image";
 
@@ -24,9 +24,10 @@ export default function ResultView({
   onToggleOverlay,
   hoveredDetectionId,
   onHoverDetection,
-  manifest,
   confThreshold,
   onConfThresholdChange,
+  segment,
+  onSegmentChange,
 }: {
   imageSource: ImageSource;
   result: DetectionResult | null;
@@ -35,11 +36,27 @@ export default function ResultView({
   onToggleOverlay: (v: boolean) => void;
   hoveredDetectionId: string | null;
   onHoverDetection: (id: string | null) => void;
-  manifest: IIIFManifest | null;
   confThreshold: number;
   onConfThresholdChange: (v: number) => void;
+  /**
+   * EXPERIMENTAL crop refinement. Lifted to the parent and keyed per image, so
+   * a tightened crop survives navigating between manifest images. `null` when
+   * the current image has no refined crop.
+   */
+  segment: SegmentResult | null;
+  onSegmentChange: (segment: SegmentResult | null) => void;
 }) {
   const [copied, setCopied] = useState(false);
+
+  // `segProgress` tracks the (large) first-load; the rest are transient and
+  // local. The refined box itself lives in the parent (see `segment` prop).
+  const [segmenting, setSegmenting] = useState(false);
+  const [segError, setSegError] = useState<string | null>(null);
+  const [segProgress, setSegProgress] = useState(0);
+  // Module-level cache survives remounts; sync once so the download hint only
+  // shows before the first fetch.
+  const [modelLoaded, setModelLoaded] = useState(false);
+  useEffect(() => setModelLoaded(isSegmentModelLoaded()), []);
 
   const visibleDetections = useMemo(
     () => (result?.detections ?? []).filter((d) => d.confidence >= confThreshold),
@@ -62,21 +79,67 @@ export default function ResultView({
         : null,
     [result, visibleDetections, confThreshold],
   );
+
+  // Clear only the transient local UI state when the displayed image changes;
+  // the refined box itself is keyed per image by the parent, so switching back
+  // restores it. (A confidence change invalidates stored boxes in the parent.)
+  useEffect(() => {
+    setSegError(null);
+    setSegProgress(0);
+  }, [result]);
+
+  const effectiveCrop = useMemo(
+    () =>
+      segment && result
+        ? bboxToCropSuggestion(segment.bbox, result.imageSize.width, result.imageSize.height)
+        : liveCrop,
+    [segment, liveCrop, result],
+  );
   const liveResult: DetectionResult | null = result
-    ? { ...result, detections: visibleDetections, cropSuggestion: liveCrop }
+    ? { ...result, detections: visibleDetections, cropSuggestion: effectiveCrop }
     : null;
 
-  // Direct IIIF Image API URL for the cropped region. Image API 3 uses the
-  // `max` size keyword; 2.x uses `full`.
+  const handleSegment = async () => {
+    if (!result || !liveCrop) return;
+    setSegmenting(true);
+    setSegError(null);
+    setSegProgress(0);
+    try {
+      const { segmentCropRegion } = await import("@/lib/segment-crop");
+      // Feed segmentation the crop with NO obstacle padding: the padding trims
+      // a strip of artwork on the chart side, and a fuller subject segments
+      // more cleanly. Falls back to the displayed (padded) crop if unavailable.
+      const segInput = suggestCrop(
+        visibleDetections,
+        result.imageSize.width,
+        result.imageSize.height,
+        confThreshold,
+        0,
+      );
+      const r = await segmentCropRegion(
+        imageSource.image,
+        (segInput ?? liveCrop).bbox,
+        setSegProgress,
+      );
+      onSegmentChange(r);
+    } catch (e) {
+      setSegError(e instanceof Error ? e.message : "Segmentation failed");
+    } finally {
+      setSegmenting(false);
+      setModelLoaded(isSegmentModelLoaded());
+    }
+  };
+
+  // Direct IIIF Image API URL for the cropped region,
+  // capped to an 800px longest edge.
   const cropImageUrl = useMemo(() => {
     const meta = imageSource.iiifMetadata;
-    if (!meta || !liveCrop || liveCrop.iiifRegion === "full") return null;
+    if (!meta || !effectiveCrop || effectiveCrop.iiifRegion === "full") return null;
     const base = meta.imageServiceUrl.endsWith("/")
       ? meta.imageServiceUrl.slice(0, -1)
       : meta.imageServiceUrl;
-    const size = manifest?.version === 2 ? "full" : "max";
-    return `${base}/${liveCrop.iiifRegion}/${size}/0/default.jpg`;
-  }, [imageSource.iiifMetadata, liveCrop, manifest?.version]);
+    return `${base}/${effectiveCrop.iiifRegion}/!800,800/0/default.jpg`;
+  }, [imageSource.iiifMetadata, effectiveCrop]);
 
   const handleCopyAnnotations = () => {
     if (!imageSource.iiifMetadata || !result) return;
@@ -94,16 +157,16 @@ export default function ResultView({
             {imageSource.name}
           </h2>
           {imageSource.iiifMetadata && (
-            <Badge variant="secondary" className="mt-1">IIIF</Badge>
+            <Badge variant="secondary" className="mt-1">
+              IIIF
+            </Badge>
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Checkbox
-            id="overlay"
-            checked={showCropOverlay}
-            onCheckedChange={(v) => onToggleOverlay(v === true)}
-          />
-          <Label htmlFor="overlay" className="text-sm">Crop overlay</Label>
+          <Checkbox id="overlay" checked={showCropOverlay} onCheckedChange={(v) => onToggleOverlay(v === true)} />
+          <Label htmlFor="overlay" className="text-sm">
+            Crop overlay
+          </Label>
         </div>
       </div>
 
@@ -129,27 +192,31 @@ export default function ResultView({
               <div className="mt-3 space-y-2">
                 <p className="text-sm text-muted-foreground">
                   {visibleDetections.length} detection
-                  {visibleDetections.length !== 1 ? "s" : ""}
-                  {" · "}
+                  {visibleDetections.length !== 1 ? 's' : ''}
+                  {' · '}
                   {result.inferenceTime.toFixed(0)}ms
                 </p>
                 <div className="flex items-center gap-3">
                   <Label htmlFor="conf" className="text-xs whitespace-nowrap">
-                    Min confidence
+                    Model confidence
                   </Label>
                   <input
                     id="conf"
                     type="range"
                     min={0.05}
-                    max={0.95}
+                    max={1}
                     step={0.05}
                     value={confThreshold}
                     onChange={(e) => onConfThresholdChange(Number(e.target.value))}
                     className="flex-1 accent-foreground"
                   />
-                  <span className="w-9 text-right text-xs tabular-nums text-muted-foreground">
-                    {(confThreshold * 100).toFixed(0)}%
-                  </span>
+                  <span className="w-9 text-right text-xs tabular-nums text-muted-foreground">{(confThreshold * 100).toFixed(0)}%</span>
+                </div>
+                <div>
+                  <Label htmlFor="conf" className="text-xs whitespace-nowrap">
+                    {confThreshold < 0.25 ? `I'm very trusting` : ` `}
+                    {confThreshold > 0.90 ? `I don't trust you at all` : ``}
+                  </Label>
                 </div>
               </div>
             )}
@@ -162,35 +229,70 @@ export default function ResultView({
               <CardHeader>
                 <CardTitle className="text-base">Crop preview</CardTitle>
               </CardHeader>
-              <CardContent>
-                <CropPreview
-                  image={imageSource.image}
-                  result={liveResult}
-                  iiifCropUrl={cropImageUrl}
-                />
+              <CardContent className="space-y-3">
+                <CropPreview image={imageSource.image} result={liveResult} iiifCropUrl={cropImageUrl} />
+
+                <div className="border-t pt-3 space-y-2">
+                  <div className="flex items-center gap-2">
+                    {segment ? (
+                      <Button variant="outline" size="sm" className="flex-1" onClick={() => onSegmentChange(null)} disabled={segmenting}>
+                        <RotateCcw className="size-3.5 mr-1.5" />
+                        Revert to detected crop
+                      </Button>
+                    ) : (
+                      <Button variant="outline" size="sm" className="flex-1" onClick={handleSegment} disabled={segmenting || !liveCrop}>
+                        {segmenting ? <Loader2 className="size-3.5 mr-1.5 animate-spin" /> : <Crop className="size-3.5 mr-1.5" />}
+                        {segmenting ? 'Processing…' : 'Tighten crop'}
+                      </Button>
+                    )}
+                    <Badge variant="secondary" className="shrink-0">
+                      experimental
+                    </Badge>
+                  </div>
+
+                  {!segment && !segmenting && !modelLoaded && <p className="text-xs text-muted-foreground">Needs additional download.</p>}
+
+                  {segmenting && (
+                    <p className="text-xs text-muted-foreground">
+                      {segProgress > 0 && segProgress < 1
+                        ? `Loading model… ${(segProgress * 100).toFixed(0)}% (≈94 MB first run)`
+                        : 'Running…'}
+                    </p>
+                  )}
+
+                  {segError && <p className="text-xs text-destructive">{segError}</p>}
+
+                  {segment && (
+                    <div className="flex items-start gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- data: URL, next/image can't optimize it */}
+                      <img src={segment.maskDataUrl} alt="Segmentation matte" className="size-16 rounded border object-cover bg-muted" />
+                      <p className="text-xs text-muted-foreground">
+                        {segment.tightened ? 'Tightened to ' : 'No suitable tightening identified.'}~{(segment.coverage * 100).toFixed(0)}%
+                        of original area. Processing time: {segment.inferenceTime.toFixed(0)}ms.
+                      </p>
+                    </div>
+                  )}
+                </div>
               </CardContent>
             </Card>
           ) : result ? (
             <Card>
-              <CardContent className="py-8 text-center text-muted-foreground text-sm">
-                No color chart detected.
-              </CardContent>
+              <CardContent className="py-8 text-center text-muted-foreground text-sm">No color chart detected.</CardContent>
             </Card>
           ) : null}
 
-          {imageSource.iiifMetadata && liveCrop && (
+          {imageSource.iiifMetadata && effectiveCrop && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-sm">IIIF region</CardTitle>
               </CardHeader>
               <CardContent className="space-y-1 text-xs text-muted-foreground">
                 <p>
-                  <span className="font-medium text-foreground">Canvas:</span>{" "}
+                  <span className="font-medium text-foreground">Canvas:</span>{' '}
                   <code className="break-all">{imageSource.iiifMetadata.canvasId}</code>
                 </p>
                 <p>
-                  <span className="font-medium text-foreground">Region:</span>{" "}
-                  <code>{liveCrop.iiifRegion}</code>
+                  <span className="font-medium text-foreground">Region:</span> <code>{effectiveCrop.iiifRegion}</code>
                 </p>
                 <p className="pt-1">Paste into any IIIF viewer to load just this region.</p>
                 <Button
@@ -200,55 +302,53 @@ export default function ResultView({
                   onClick={handleCopyAnnotations}
                   disabled={visibleDetections.length === 0}
                 >
-                  {copied ? (
-                    <Check className="size-4 mr-2" />
-                  ) : (
-                    <Copy className="size-4 mr-2" />
-                  )}
-                  {copied
-                    ? "Copied annotation page"
-                    : `Copy IIIF annotations (${visibleDetections.length})`}
+                  {copied ? <Check className="size-4 mr-2" /> : <Copy className="size-4 mr-2" />}
+                  {copied ? 'Copied annotation page' : `Copy IIIF annotations (${visibleDetections.length})`}
                 </Button>
               </CardContent>
             </Card>
           )}
 
-          {result && result.detections.length > 0 && (
+          {result && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-sm">
-                  Detections{" "}
-                  <span className="text-xs text-muted-foreground font-normal">
-                    (hover to highlight)
-                  </span>
+                  Detections
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="space-y-1">
-                  {[...visibleDetections]
-                    .sort((a, b) => b.confidence - a.confidence)
-                    .map((det) => (
-                      <li
-                        key={det.id}
-                        onMouseEnter={() => onHoverDetection(det.id)}
-                        onMouseLeave={() => onHoverDetection(null)}
-                        className={[
-                          "flex items-center justify-between text-sm rounded px-2 py-1 cursor-pointer",
-                          hoveredDetectionId === det.id ? "bg-muted" : "hover:bg-muted/50",
-                        ].join(" ")}
-                      >
-                        <Badge
-                          className="text-white border-transparent"
-                          style={{ backgroundColor: confidenceColor(det.confidence) }}
-                          title="Colour chart or ruler used to calibrate the photo"
+                <ul
+                  className="space-y-1"
+                  style={{ minHeight: `${Math.max(1, result.detections.length) * 2}rem` }}
+                >
+                  {visibleDetections.length === 0 ? (
+                    <li className="text-sm text-muted-foreground px-2 py-1">
+                      None at this confidence
+                    </li>
+                  ) : (
+                    [...visibleDetections]
+                      .sort((a, b) => b.confidence - a.confidence)
+                      .map((det) => (
+                        <li
+                          key={det.id}
+                          onMouseEnter={() => onHoverDetection(det.id)}
+                          onMouseLeave={() => onHoverDetection(null)}
+                          className={[
+                            'flex items-center justify-between text-sm rounded px-2 py-1 cursor-pointer',
+                            hoveredDetectionId === det.id ? 'bg-muted' : 'hover:bg-muted/50',
+                          ].join(' ')}
                         >
-                          {det.className}
-                        </Badge>
-                        <span className="text-muted-foreground">
-                          {(det.confidence * 100).toFixed(1)}%
-                        </span>
-                      </li>
-                    ))}
+                          <Badge
+                            className="text-white border-transparent"
+                            style={{ backgroundColor: confidenceColor(det.confidence) }}
+                            title="Colour chart or ruler used to calibrate the photo"
+                          >
+                            {det.className}
+                          </Badge>
+                          <span className="text-muted-foreground">{(det.confidence * 100).toFixed(1)}%</span>
+                        </li>
+                      ))
+                  )}
                 </ul>
               </CardContent>
             </Card>
