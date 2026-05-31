@@ -214,8 +214,8 @@ export default function ResultView({
                 </div>
                 <div>
                   <Label htmlFor="conf" className="text-xs whitespace-nowrap">
-                    {confThreshold < 0.25 ? `I'm very trusting` : ` `}
-                    {confThreshold > 0.90 ? `I don't trust you at all` : ``}
+                    {confThreshold < 0.25 ? `Less certain` : ` `}
+                    {confThreshold > 0.90 ? `More certain` : ``}
                   </Label>
                 </div>
               </div>

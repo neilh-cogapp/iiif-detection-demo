@@ -63,7 +63,7 @@ export function WelcomeOverlay({
         <div className="space-y-2 text-center">
           <p>
             This prototype detects calibration charts and similar items in cultural heritage images.
-            It users a small, fine-tuned object detection model that runs directly in your web browser.
+            It uses a small, fine-tuned object detection model that runs directly in your web browser.
             Click below to start a one-time download of the model (~25MB).
           </p>
         </div>

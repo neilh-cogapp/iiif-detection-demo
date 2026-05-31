@@ -10,18 +10,18 @@ import { Button } from "@/components/ui/button";
 const STEPS = [
   {
     icon: ImagePlus,
-    title: "Add an image",
-    body: "Paste a IIIF manifest URL in the sidebar. You can also upload just a single image to try it out the tool.",
+    title: "Add images",
+    body: "Paste a IIIF manifest URL in the sidebar. You can also upload a single image to try out the tool.",
   },
   {
     icon: ScanSearch,
     title: "Detect",
-    body: "Detection starts automatically, and runs in the browser.",
+    body: "Detection starts automatically, and runs in your browser.",
   },
   {
     icon: Crop,
     title: "Use the result",
-    body: "Get a suggested crop for an image and copy, export or share the outputs via the IIIF APIs.",
+    body: "Get suggested crops for images and copy, export or share the outputs via the IIIF APIs.",
   },
 ];
 
