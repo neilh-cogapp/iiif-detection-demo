@@ -5,20 +5,22 @@ import type {
   PercentageBoundingBox,
 } from "@/types/detection";
 
-// Obstacle padding as a fraction of the shorter image dimension.
-// Override with NEXT_PUBLIC_CROP_OBSTACLE_PADDING (e.g. "0.02" for 2%).
+// Obstacle padding as a fraction of the shorter image dimension. Defaults to
+// none — suggested crops sit at the detected edge. Opt back in with
+// NEXT_PUBLIC_CROP_OBSTACLE_PADDING (e.g. "0.02" for 2%).
 const OBSTACLE_PADDING: number = (() => {
   const raw = process.env.NEXT_PUBLIC_CROP_OBSTACLE_PADDING;
   const parsed = raw ? parseFloat(raw) : NaN;
-  return isNaN(parsed) ? 0.015 : parsed;
+  return isNaN(parsed) ? 0 : parsed;
 })();
 
 /**
  * Suggest a crop that excludes every calibration object, keeping the largest
  * clean rectangle of artwork.
  *
- * Each obstacle is expanded by OBSTACLE_PADDING × min(w, h) before the
- * brute-force pass, giving the crop edge breathing room from chart edges and
+ * Each obstacle is expanded by `obstaclePadding` × min(w, h) before the
+ * brute-force pass. Defaults to none (crop sits at the detected edge); a
+ * positive value gives the crop edge breathing room from chart edges and
  * scanner shadows.
  *
  * Every detection at or above `obstacleThreshold` is a hard obstacle. All 4ⁿ
@@ -32,6 +34,7 @@ export function suggestCrop(
   imageWidth: number,
   imageHeight: number,
   obstacleThreshold = 0.5,
+  obstaclePadding = OBSTACLE_PADDING,
 ): CropSuggestion | null {
   const fullImage = (): CropSuggestion => ({
     bbox: { x: 0, y: 0, width: imageWidth, height: imageHeight },
@@ -45,7 +48,7 @@ export function suggestCrop(
 
   if (obstacles.length === 0) return fullImage();
 
-  const pad = Math.min(imageWidth, imageHeight) * OBSTACLE_PADDING;
+  const pad = Math.min(imageWidth, imageHeight) * obstaclePadding;
 
   const padded = obstacles.map((d) => ({
     l: Math.max(0, d.bbox.x - pad),

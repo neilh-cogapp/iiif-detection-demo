@@ -9,7 +9,7 @@
  */
 import type { IIIFManifest } from "@/lib/iiif";
 import type { ModelType } from "@/hooks/useColorChartDetector";
-import type { DetectionResult } from "@/types/detection";
+import type { BoundingBox, DetectionResult } from "@/types/detection";
 
 export interface ViewerSession {
   /** Schema version — bump on breaking shape changes so stale tabs fail loudly. */
@@ -20,6 +20,14 @@ export interface ViewerSession {
   manifest: IIIFManifest;
   /** Detection results keyed by `IIIFImage.id`. */
   results: Record<string, DetectionResult>;
+  /**
+   * EXPERIMENTAL tightened crops keyed by `IIIFImage.id`. When present for an
+   * image, the viewer uses this box as the crop region instead of the one
+   * recomputed from detections. Only the box is persisted (not the matte
+   * preview) to keep the session small. Optional — absent for sessions saved
+   * before any segmentation, or with the feature unused.
+   */
+  segments?: Record<string, { bbox: BoundingBox }>;
   /** Which model produced these results — shown in the viewer header. */
   modelType: ModelType;
   /** Confidence threshold the workbench was displaying at handoff. */

@@ -61,9 +61,22 @@ export function ResolvedViewer({ mode, threshold }: ResolvedViewerProps) {
       const result = session.results[image.id];
       if (!result) continue;
 
-      const cropRegion = cropToPixelRegion(image, result.detections, result.imageSize, threshold);
       const sx = image.width / result.imageSize.width;
       const sy = image.height / result.imageSize.height;
+
+      // A user-tightened crop (experimental segmentation) takes precedence over
+      // the crop recomputed from detections. Its bbox is in detection-image
+      // pixels, so scale it onto the full-resolution canvas like detections.
+      const seg = session.segments?.[image.id];
+      const cropRegion: PixelRegion | null = seg
+        ? {
+            x: seg.bbox.x * sx,
+            y: seg.bbox.y * sy,
+            width: seg.bbox.width * sx,
+            height: seg.bbox.height * sy,
+          }
+        : cropToPixelRegion(image, result.detections, result.imageSize, threshold);
+
       const detections = result.detections
         .filter((d) => d.confidence >= threshold)
         .map((d) => ({

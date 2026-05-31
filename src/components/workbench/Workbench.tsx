@@ -18,6 +18,7 @@ import {
   parseManifest,
 } from "@/lib/iiif";
 import type { DetectionResult } from "@/types/detection";
+import type { SegmentResult } from "@/lib/segment-crop";
 import { loadFileToImage } from "@/lib/files";
 import { logDetect } from "@/lib/utils";
 import { saveViewerSession } from "@/lib/viewer-session";
@@ -41,6 +42,9 @@ export function Workbench() {
   const [showCropOverlay, setShowCropOverlay] = useState(true);
   const [hoveredDetectionId, setHoveredDetectionId] = useState<string | null>(null);
   const [results, setResults] = useState<Record<string, DetectionResult>>({});
+  // EXPERIMENTAL tightened crops, keyed per image so they survive navigation
+  // between manifest images. Uploads (no IIIF id) use a fixed key.
+  const [segments, setSegments] = useState<Record<string, SegmentResult>>({});
   const [uploadResult, setUploadResult] = useState<DetectionResult | null>(null);
   const [statuses, setStatuses] = useState<Record<string, ImageStatus>>({});
   const [batchRunning, setBatchRunning] = useState(false);
@@ -70,6 +74,31 @@ export function Workbench() {
   const displayedResult = imageSource?.iiifMetadata
     ? (selectedImageId ? results[selectedImageId] ?? null : null)
     : uploadResult;
+
+  // The current image's tightened crop, if any. IIIF images key on their id;
+  // a local upload uses a fixed key.
+  const segmentKey =
+    selectedImageId ?? (imageSource && !imageSource.iiifMetadata ? "__upload__" : null);
+  const currentSegment = segmentKey ? segments[segmentKey] ?? null : null;
+  const setCurrentSegment = useCallback(
+    (s: SegmentResult | null) => {
+      if (!segmentKey) return;
+      setSegments((prev) => {
+        if (s) return { ...prev, [segmentKey]: s };
+        if (!(segmentKey in prev)) return prev;
+        const next = { ...prev };
+        delete next[segmentKey];
+        return next;
+      });
+    },
+    [segmentKey],
+  );
+
+  // A confidence change re-derives every base crop, so any stored tightened
+  // boxes (computed against the old crop) no longer apply — drop them all.
+  useEffect(() => {
+    setSegments({});
+  }, [confThreshold]);
 
   const showResultFor = useCallback(
     async (image: IIIFImage) => {
@@ -111,6 +140,10 @@ export function Workbench() {
       manifestUrl,
       manifest,
       results,
+      // Persist only the box, not the heavy matte preview.
+      segments: Object.fromEntries(
+        Object.entries(segments).map(([id, s]) => [id, { bbox: s.bbox }]),
+      ),
       modelType,
       confidenceThreshold: confThreshold,
       savedAt: Date.now(),
@@ -124,7 +157,7 @@ export function Workbench() {
     }
     setViewerSaveError(null);
     window.open("/viewer", "_blank", "noopener,noreferrer");
-  }, [canOpenInViewer, manifest, manifestUrl, results, modelType, confThreshold]);
+  }, [canOpenInViewer, manifest, manifestUrl, results, segments, modelType, confThreshold]);
 
   const handleSelectFile = useCallback(
     async (file: File) => {
@@ -134,6 +167,7 @@ export function Workbench() {
       setManifestUrl(null);
       setSelectedImageId(null);
       setUploadResult(null);
+      setSegments({});
       setViewMode("single");
       setImageSource({ image: img, name: file.name });
       if (isReady) {
@@ -149,6 +183,7 @@ export function Workbench() {
     setManifest(parsed);
     setManifestUrl(url);
     setResults({});
+    setSegments({});
     setUploadResult(null);
     setStatuses({});
     setSelectedImageId(null);
@@ -160,6 +195,7 @@ export function Workbench() {
     setManifest(null);
     setManifestUrl(null);
     setResults({});
+    setSegments({});
     setUploadResult(null);
     setStatuses({});
     setSelectedImageId(null);
@@ -173,6 +209,7 @@ export function Workbench() {
       // Cached results are model-specific — drop them so the user can't
       // mistake stale boxes from the previous model for current output.
       setResults({});
+      setSegments({});
       setUploadResult(null);
       setStatuses({});
       // Release the auto-run guard so the manifest re-batches under the new
@@ -396,9 +433,10 @@ export function Workbench() {
               onToggleOverlay={setShowCropOverlay}
               hoveredDetectionId={hoveredDetectionId}
               onHoverDetection={setHoveredDetectionId}
-              manifest={manifest}
               confThreshold={confThreshold}
               onConfThresholdChange={setConfThreshold}
+              segment={currentSegment}
+              onSegmentChange={setCurrentSegment}
             />
           )}
         </div>
