@@ -112,11 +112,10 @@ export default function EmptyState({
       <div className="space-y-1.5 text-center text-xs text-muted-foreground">
         <p className="flex items-center justify-center gap-1.5">
           <ShieldCheck className="size-3.5 shrink-0" />
-          All inference runs in the browser — any uploaded images never leave your device.
+          All inference runs in your browser. Uploaded images don&rsquo;t leave your device.
         </p>
         <p>
-          Detection accuracy can vary — try adjusting the confidence slider lower if
-          charts are missed, or higher if you get false positives.
+          Detection accuracy can vary. Adjust the confidence slider if charts are missed or you get false positives.
         </p>
       </div>
     </div>
