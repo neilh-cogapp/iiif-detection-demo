@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, Copy, Crop, Loader2, RotateCcw } from "lucide-react";
 
 import { CropPreview } from "@/components/workbench/CropPreview";
+import { PacmanEat } from "@/components/workbench/PacmanEat";
 import { DetectionCanvas } from "@/components/shared/DetectionCanvas";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,9 +11,11 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { buildAnnotationPage } from "@/lib/iiif-annotations";
+import { detectorGenerator } from "@/lib/iiif-derived-manifest";
 import { confidenceColor } from "@/lib/confidence";
 import { bboxToCropSuggestion, suggestCrop } from "@/lib/crop";
 import { isSegmentModelLoaded, type SegmentResult } from "@/lib/segment-crop";
+import type { ModelType } from "@/hooks/useColorChartDetector";
 import type { DetectionResult } from "@/types/detection";
 import { ImageSource } from "@/types/image";
 
@@ -28,6 +31,7 @@ export default function ResultView({
   onConfThresholdChange,
   segment,
   onSegmentChange,
+  modelType,
 }: {
   imageSource: ImageSource;
   result: DetectionResult | null;
@@ -45,8 +49,13 @@ export default function ResultView({
    */
   segment: SegmentResult | null;
   onSegmentChange: (segment: SegmentResult | null) => void;
+  /** Active detection model, recorded as annotation `generator` provenance. */
+  modelType: ModelType;
 }) {
   const [copied, setCopied] = useState(false);
+  // 0 = inactive. Each click bumps it; used as PacmanEat's key so a re-click
+  // remounts and replays from scratch while the eaten result otherwise persists.
+  const [pacmanRun, setPacmanRun] = useState(0);
 
   // `segProgress` tracks the (large) first-load; the rest are transient and
   // local. The refined box itself lives in the parent (see `segment` prop).
@@ -86,6 +95,7 @@ export default function ResultView({
   useEffect(() => {
     setSegError(null);
     setSegProgress(0);
+    setPacmanRun(0);
   }, [result]);
 
   const effectiveCrop = useMemo(
@@ -143,7 +153,12 @@ export default function ResultView({
 
   const handleCopyAnnotations = () => {
     if (!imageSource.iiifMetadata || !result) return;
-    const page = buildAnnotationPage(visibleDetections, imageSource.iiifMetadata, result.imageSize);
+    const page = buildAnnotationPage(
+      visibleDetections,
+      imageSource.iiifMetadata,
+      result.imageSize,
+      detectorGenerator(modelType),
+    );
     void navigator.clipboard.writeText(JSON.stringify(page, null, 2));
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
@@ -172,14 +187,38 @@ export default function ResultView({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">
-          <CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
             <CardTitle className="text-base">Detection</CardTitle>
+            {visibleDetections.length > 0 && !isDetecting && (
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPacmanRun((n) => n + 1)}
+                  title="Pac-Man hungry"
+                >
+                  ᗧ
+                </Button>
+                {pacmanRun > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setPacmanRun(0)}
+                    title="Back to detection view"
+                  >
+                    ✕
+                  </Button>
+                )}
+              </div>
+            )}
           </CardHeader>
           <CardContent>
             {isDetecting && !result ? (
               <div className="flex items-center justify-center h-64 text-muted-foreground">
                 <Loader2 className="size-6 animate-spin" />
               </div>
+            ) : pacmanRun > 0 ? (
+              <PacmanEat key={pacmanRun} image={imageSource.image} result={liveResult} />
             ) : (
               <DetectionCanvas
                 image={imageSource.image}
