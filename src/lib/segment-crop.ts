@@ -5,7 +5,8 @@ import type { BoundingBox } from "@/types/detection";
  *
  * Runs `studioludens/birefnet-lite-512`, a 512×512 ONNX re-export of
  * BiRefNet_lite that actually fits the onnxruntime-web heap (the 1024² variants
- * OOM). It produces a single-channel alpha matte; we threshold it to a tight
+ * OOM). The crop is letterboxed (aspect-preserved) into the model's square
+ * input; it produces a single-channel alpha matte; we threshold it to a tight
  * bounding box and map that back into original-image pixels.
  *
  * This is the "heavy refinement" stage gated behind RF-DETR's cheap detection:
@@ -151,22 +152,36 @@ export async function segmentCropRegion(
   const { model, device } = await loadModel(onProgress);
   const { Tensor } = await loadTransformers();
 
-  // Draw the crop region, stretched to RES×RES, onto a clean canvas.
+  // Draw the crop into RES×RES preserving aspect ratio (letterbox). BiRefNet
+  // expects aspect-correct input; stretching a non-square crop distorts the
+  // matte. Pad with the ImageNet mean colour so the padding normalises to ~0
+  // and doesn't skew the input statistics.
   const src = await loadCorsImage(image.src);
   const canvas = document.createElement("canvas");
   canvas.width = RES;
   canvas.height = RES;
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+
+  const scale = RES / Math.max(cropBbox.width, cropBbox.height);
+  const drawnW = cropBbox.width * scale;
+  const drawnH = cropBbox.height * scale;
+  const offsetX = (RES - drawnW) / 2;
+  const offsetY = (RES - drawnH) / 2;
+
+  ctx.fillStyle = `rgb(${Math.round(IMAGENET_MEAN[0] * 255)}, ${Math.round(
+    IMAGENET_MEAN[1] * 255,
+  )}, ${Math.round(IMAGENET_MEAN[2] * 255)})`;
+  ctx.fillRect(0, 0, RES, RES);
   ctx.drawImage(
     src,
     cropBbox.x,
     cropBbox.y,
     cropBbox.width,
     cropBbox.height,
-    0,
-    0,
-    RES,
-    RES,
+    offsetX,
+    offsetY,
+    drawnW,
+    drawnH,
   );
   const { data } = ctx.getImageData(0, 0, RES, RES); // RGBA 0-255
 
@@ -192,12 +207,19 @@ export async function segmentCropRegion(
   const logits = logitsTensor.data;
 
   // Sigmoid → alpha; find the tight foreground box in mask space, and build a
-  // grayscale preview in one pass.
+  // grayscale preview in one pass. The crop was letterboxed, so confine the
+  // foreground search to the content region — the padding is never subject.
   const preview = document.createElement("canvas");
   preview.width = W;
   preview.height = H;
   const pctx = preview.getContext("2d")!;
   const pimg = pctx.createImageData(W, H);
+
+  // Content region (the letterboxed crop) expressed in mask-space cells.
+  const cx0 = (offsetX / RES) * W;
+  const cx1 = ((offsetX + drawnW) / RES) * W;
+  const cy0 = (offsetY / RES) * H;
+  const cy1 = ((offsetY + drawnH) / RES) * H;
 
   let minX = W,
     minY = H,
@@ -205,6 +227,7 @@ export async function segmentCropRegion(
     maxY = -1,
     fg = 0;
   for (let y = 0; y < H; y++) {
+    const inRowContent = y >= cy0 && y < cy1;
     for (let x = 0; x < W; x++) {
       const idx = y * W + x;
       const alpha = 1 / (1 + Math.exp(-logits[idx]));
@@ -212,7 +235,7 @@ export async function segmentCropRegion(
       const p = idx * 4;
       pimg.data[p] = pimg.data[p + 1] = pimg.data[p + 2] = g;
       pimg.data[p + 3] = 255;
-      if (alpha >= MASK_THRESH) {
+      if (alpha >= MASK_THRESH && inRowContent && x >= cx0 && x < cx1) {
         fg++;
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
@@ -224,21 +247,33 @@ export async function segmentCropRegion(
   pctx.putImageData(pimg, 0, 0);
   const maskDataUrl = preview.toDataURL("image/png");
 
-  const coverage = fg / (W * H);
+  // Coverage is relative to the crop content, not the full padded canvas, so
+  // the "fills ~the whole crop" fail-safe below stays meaningful.
+  const contentArea = Math.max(1, (cx1 - cx0) * (cy1 - cy0));
+  const coverage = Math.min(1, fg / contentArea);
 
   // Fail-safe: no foreground, or it fills ~the whole crop → keep the input.
   if (maxX < minX || maxY < minY || coverage >= 0.985) {
     return { bbox: cropBbox, coverage, device, inferenceTime, tightened: false, maskDataUrl };
   }
 
-  // Map mask-space box back to original-image pixels (crop was stretched RES×RES).
-  const sx = cropBbox.width / W;
-  const sy = cropBbox.height / H;
+  // Map mask-space box back to original-image pixels, undoing the letterbox:
+  // mask cell → canvas px → strip padding & unscale → crop px → original px.
+  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+  const toOrigX = (mx: number) => cropBbox.x + ((mx * RES) / W - offsetX) / scale;
+  const toOrigY = (my: number) => cropBbox.y + ((my * RES) / H - offsetY) / scale;
+
+  const cropX1 = cropBbox.x + cropBbox.width;
+  const cropY1 = cropBbox.y + cropBbox.height;
+  const x0 = clamp(toOrigX(minX), cropBbox.x, cropX1);
+  const y0 = clamp(toOrigY(minY), cropBbox.y, cropY1);
+  const x1 = clamp(toOrigX(maxX + 1), cropBbox.x, cropX1);
+  const y1 = clamp(toOrigY(maxY + 1), cropBbox.y, cropY1);
   const bbox: BoundingBox = {
-    x: cropBbox.x + minX * sx,
-    y: cropBbox.y + minY * sy,
-    width: (maxX + 1 - minX) * sx,
-    height: (maxY + 1 - minY) * sy,
+    x: x0,
+    y: y0,
+    width: x1 - x0,
+    height: y1 - y0,
   };
   if (bbox.width < 8 || bbox.height < 8) {
     return { bbox: cropBbox, coverage, device, inferenceTime, tightened: false, maskDataUrl };

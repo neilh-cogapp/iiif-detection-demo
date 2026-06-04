@@ -6,6 +6,7 @@ import { suggestCrop } from "@/lib/crop";
 import { type IIIFImage } from "@/lib/iiif";
 import {
   buildDerivedView,
+  detectorGenerator,
   type CanvasAnalysis,
   type PixelRegion,
 } from "@/lib/iiif-derived-manifest";
@@ -107,10 +108,7 @@ export function ResolvedViewer({ mode, threshold }: ResolvedViewerProps) {
       buildDerivedView({
         source: session.manifest.raw,
         perCanvas,
-        generator: {
-          id: "https://github.com/cogapp/color-chart-detect",
-          name: `color-chart-detect (${session.modelType})`,
-        },
+        generator: detectorGenerator(session.modelType),
       }).manifest,
     [session.manifest.raw, perCanvas, session.modelType],
   );

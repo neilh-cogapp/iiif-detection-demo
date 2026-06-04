@@ -305,10 +305,10 @@ export default function ResultView({
                     <div className="flex items-start gap-3">
                       {/* eslint-disable-next-line @next/next/no-img-element -- data: URL, next/image can't optimize it */}
                       <img src={segment.maskDataUrl} alt="Segmentation matte" className="size-16 rounded border object-cover bg-muted" />
-                      <p className="text-xs text-muted-foreground">
+                      {/* <p className="text-xs text-muted-foreground">
                         {segment.tightened ? 'Tightened to ' : 'No suitable tightening identified.'}~{(segment.coverage * 100).toFixed(0)}%
                         of original area. Processing time: {segment.inferenceTime.toFixed(0)}ms.
-                      </p>
+                      </p> */}
                     </div>
                   )}
                 </div>
@@ -323,17 +323,9 @@ export default function ResultView({
           {imageSource.iiifMetadata && effectiveCrop && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm">IIIF region</CardTitle>
+                <CardTitle className="text-sm">Annotations</CardTitle>
               </CardHeader>
               <CardContent className="space-y-1 text-xs text-muted-foreground">
-                <p>
-                  <span className="font-medium text-foreground">Canvas:</span>{' '}
-                  <code className="break-all">{imageSource.iiifMetadata.canvasId}</code>
-                </p>
-                <p>
-                  <span className="font-medium text-foreground">Region:</span> <code>{effectiveCrop.iiifRegion}</code>
-                </p>
-                <p className="pt-1">Paste into any IIIF viewer to load just this region.</p>
                 <Button
                   variant="outline"
                   size="sm"
@@ -342,7 +334,7 @@ export default function ResultView({
                   disabled={visibleDetections.length === 0}
                 >
                   {copied ? <Check className="size-4 mr-2" /> : <Copy className="size-4 mr-2" />}
-                  {copied ? 'Copied annotation page' : `Copy IIIF annotations (${visibleDetections.length})`}
+                  {copied ? 'Copied annotation page' : `Copy as annotations (${visibleDetections.length})`}
                 </Button>
               </CardContent>
             </Card>

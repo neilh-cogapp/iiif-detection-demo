@@ -79,6 +79,15 @@ export interface DerivedView {
   manifest: Manifest;
 }
 
+/** Stable URI identifying this tool, shared by every export path. */
+export const GENERATOR_ID = "https://github.com/cogapp/iiif-detection";
+
+/** Build the provenance `generator` for a given detection model. */
+export const detectorGenerator = (modelType: string): DerivationGenerator => ({
+  id: GENERATOR_ID,
+  name: `color-chart-detect (${modelType})`,
+});
+
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /**
@@ -102,8 +111,12 @@ const r2 = (n: number) => Math.round(n * 100) / 100;
  *  - `target.selector.value` uses *pixel* xywh (`xywh=265,661,1260,1239`).
  *    Pixel form maps cleanly onto the IIIF Image API region path when Clover
  *    synthesises thumbnail URLs; `percent:` Media-Fragments form does not.
+ *
+ * Exported so the clipboard "Copy IIIF annotations" flow shares one annotation
+ * shape with the derived manifest — see `buildAnnotationPage` in
+ * `iiif-annotations.ts`.
  */
-function buildAnnotations(
+export function buildDetectionAnnotations(
   canvasId: string,
   analysis: CanvasAnalysis,
   generator: DerivationGenerator,
@@ -135,20 +148,20 @@ function buildAnnotations(
           format: "text/plain",
           language: "en",
         },
-        {
-          type: "TextualBody",
-          purpose: "describing",
-          format: "application/json",
-          value: JSON.stringify({
-            kind: "best-crop",
-            bboxPixel: {
-              x: Math.round(crop.x),
-              y: Math.round(crop.y),
-              width: Math.round(crop.width),
-              height: Math.round(crop.height),
-            },
-          }),
-        },
+        // {
+        //   type: "TextualBody",
+        //   purpose: "describing",
+        //   format: "application/json",
+        //   value: JSON.stringify({
+        //     kind: "best-crop",
+        //     bboxPixel: {
+        //       x: Math.round(crop.x),
+        //       y: Math.round(crop.y),
+        //       width: Math.round(crop.width),
+        //       height: Math.round(crop.height),
+        //     },
+        //   }),
+        // },
       ],
       target: targetOf(crop),
     } as Annotation);
@@ -167,22 +180,22 @@ function buildAnnotations(
           format: "text/plain",
           language: "en",
         },
-        {
-          type: "TextualBody",
-          purpose: "describing",
-          format: "application/json",
-          value: JSON.stringify({
-            kind: "detection",
-            className: d.className,
-            confidence: r2(d.confidence),
-            bboxPixel: {
-              x: Math.round(d.rect.x),
-              y: Math.round(d.rect.y),
-              width: Math.round(d.rect.width),
-              height: Math.round(d.rect.height),
-            },
-          }),
-        },
+        // {
+        //   type: "TextualBody",
+        //   purpose: "describing",
+        //   format: "application/json",
+        //   value: JSON.stringify({
+        //     kind: "detection",
+        //     className: d.className,
+        //     confidence: r2(d.confidence),
+        //     bboxPixel: {
+        //       x: Math.round(d.rect.x),
+        //       y: Math.round(d.rect.y),
+        //       width: Math.round(d.rect.width),
+        //       height: Math.round(d.rect.height),
+        //     },
+        //   }),
+        // },
       ],
       target: targetOf(d.rect),
     } as Annotation);
@@ -254,7 +267,7 @@ export function buildDerivedView({
     const analysis = perCanvas.get(canvas.id);
     if (!analysis) continue;
 
-    const items = buildAnnotations(canvas.id, analysis, generator);
+    const items = buildDetectionAnnotations(canvas.id, analysis, generator);
     if (items.length === 0) continue;
 
     const page: AnnotationPage = {
