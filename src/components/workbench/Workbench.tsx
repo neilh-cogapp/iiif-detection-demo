@@ -437,6 +437,7 @@ export function Workbench() {
               onConfThresholdChange={setConfThreshold}
               segment={currentSegment}
               onSegmentChange={setCurrentSegment}
+              modelType={modelType}
             />
           )}
         </div>
