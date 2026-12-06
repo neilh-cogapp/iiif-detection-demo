@@ -10,7 +10,7 @@ cp .env.example .env.local   # then fill in the R2 values
 pnpm dev                     # http://localhost:3000
 ```
 
-Other scripts: `pnpm build`, `pnpm lint`, `pnpm test:e2e`.
+Other scripts: `pnpm build`, `pnpm lint` (oxlint), `pnpm format` (oxfmt), `pnpm test:e2e`.
 
 ## Models
 
