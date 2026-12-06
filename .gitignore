@@ -44,5 +44,8 @@ yarn-error.log*
 next-env.d.ts
 
 test-results
+playwright-report
+.playwright-mcp
+debug.log
 public/models
 public/ort
