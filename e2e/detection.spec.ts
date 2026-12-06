@@ -50,7 +50,8 @@ test("auto-runs detection when a manifest loads", async ({ page }) => {
 });
 
 for (const { button, engine } of MODELS) {
-  test(`${button} detects a colour chart [${engine}]`, async ({ page }) => {
+  // Pending a fixture image we have the rights to publish.
+  test.fixme(`${button} detects a colour chart [${engine}]`, async ({ page }) => {
     // Two cold model loads (default + the one under test) plus inference can
     // legitimately take a couple of minutes — the global 45s timeout is for
     // the fast UI suite, so override it here. A *thrown* error still surfaces
