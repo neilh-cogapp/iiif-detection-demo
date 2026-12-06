@@ -40,7 +40,7 @@ interface UseColorChartDetectorReturn {
   load: () => Promise<void>;
   /** Run detection on an image */
   detect: (
-    image: HTMLImageElement | HTMLCanvasElement | ImageBitmap | string
+    image: HTMLImageElement | HTMLCanvasElement | ImageBitmap | string,
   ) => Promise<DetectionResult | null>;
   /** Latest detection result */
   result: DetectionResult | null;
@@ -58,12 +58,10 @@ interface UseColorChartDetectorReturn {
  * Handles model loading and inference lifecycle.
  */
 export function useColorChartDetector(
-  options: UseColorChartDetectorOptions = {}
+  options: UseColorChartDetectorOptions = {},
 ): UseColorChartDetectorReturn {
   const envModelType = process.env.NEXT_PUBLIC_MODEL_TYPE;
-  const defaultModelType: ModelType = ALL_MODEL_TYPES.includes(
-    envModelType as ModelType
-  )
+  const defaultModelType: ModelType = ALL_MODEL_TYPES.includes(envModelType as ModelType)
     ? (envModelType as ModelType)
     : "rfdetr-nano";
   const {
@@ -146,12 +144,12 @@ export function useColorChartDetector(
     if (autoLoad && detectorRef.current && !isReady && !isLoading) {
       loadModel();
     }
-  // oxlint-disable-next-line react/exhaustive-effect-dependencies, react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies, react-hooks/exhaustive-deps
   }, [autoLoad, isReady, isLoading]);
 
   const detect = useCallback(
     async (
-      image: HTMLImageElement | HTMLCanvasElement | ImageBitmap | string
+      image: HTMLImageElement | HTMLCanvasElement | ImageBitmap | string,
     ): Promise<DetectionResult | null> => {
       if (!detectorRef.current || !isReady) {
         setError(new Error("Model not ready"));
@@ -177,7 +175,7 @@ export function useColorChartDetector(
         setIsDetecting(false);
       }
     },
-    [isReady, confThreshold, iouThreshold]
+    [isReady, confThreshold, iouThreshold],
   );
 
   const clear = useCallback(() => {

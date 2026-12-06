@@ -8,11 +8,7 @@ import type { ImageStatus } from "@/types/image";
 import StatusIcon from "@/components/sidebar/StatusIcon";
 import { CheckCircle2, ImageIcon, ScanSearch } from "lucide-react";
 
-function cropThumbnailUrl(
-  serviceUrl: string,
-  iiifRegion: string | null,
-  thumbWidth = 280,
-): string {
+function cropThumbnailUrl(serviceUrl: string, iiifRegion: string | null, thumbWidth = 280): string {
   const base = serviceUrl.endsWith("/") ? serviceUrl.slice(0, -1) : serviceUrl;
   if (iiifRegion && iiifRegion !== "full") {
     return `${base}/${iiifRegion}/${thumbWidth},/0/default.jpg`;
@@ -139,7 +135,9 @@ function StatHud({
 }) {
   return (
     <div className="fixed bottom-6 right-6 z-20 w-64 rounded-xl border bg-card/95 backdrop-blur-sm shadow-lg p-4 space-y-3 text-sm">
-      <p className="font-medium text-xs uppercase tracking-wide text-muted-foreground">Batch summary</p>
+      <p className="font-medium text-xs uppercase tracking-wide text-muted-foreground">
+        Batch summary
+      </p>
 
       <ul className="space-y-1.5 text-sm">
         <li className="flex items-center gap-2">
@@ -166,7 +164,9 @@ function StatHud({
           <Label htmlFor="cs-conf" className="text-xs text-muted-foreground whitespace-nowrap">
             Model confidence
           </Label>
-          <span className="text-xs tabular-nums text-muted-foreground w-9 text-right">{(confThreshold * 100).toFixed(0)}%</span>
+          <span className="text-xs tabular-nums text-muted-foreground w-9 text-right">
+            {(confThreshold * 100).toFixed(0)}%
+          </span>
         </div>
         <input
           id="cs-conf"

@@ -1,6 +1,6 @@
-import { type IIIFImage } from '@/lib/iiif';
-import StatusIcon from './StatusIcon';
-import { ImageStatus } from '@/types/image';
+import { type IIIFImage } from "@/lib/iiif";
+import StatusIcon from "./StatusIcon";
+import { ImageStatus } from "@/types/image";
 
 export default function ThumbnailRow({
   image,
@@ -21,7 +21,7 @@ export default function ThumbnailRow({
   // clickable so their detections can be viewed without waiting for the whole
   // manifest. Pending rows stay disabled — selecting one would start a second
   // inference concurrent with the batch.
-  const rowDisabled = disabled && status !== 'done';
+  const rowDisabled = disabled && status !== "done";
   return (
     <li>
       <button
@@ -29,10 +29,10 @@ export default function ThumbnailRow({
         onClick={onClick}
         disabled={rowDisabled}
         className={[
-          'w-full flex gap-2 items-center rounded-md px-2 py-1.5 text-left',
-          'transition-colors hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed',
-          selected ? 'bg-muted' : '',
-        ].join(' ')}
+          "w-full flex gap-2 items-center rounded-md px-2 py-1.5 text-left",
+          "transition-colors hover:bg-muted/60 disabled:opacity-50 disabled:cursor-not-allowed",
+          selected ? "bg-muted" : "",
+        ].join(" ")}
       >
         <div className="size-12 shrink-0 rounded bg-muted overflow-hidden border">
           {image.thumbnailUrl ? (
@@ -42,7 +42,7 @@ export default function ThumbnailRow({
               alt=""
               className="size-full object-cover"
               onError={(e) => {
-                (e.currentTarget as HTMLImageElement).style.visibility = 'hidden';
+                (e.currentTarget as HTMLImageElement).style.visibility = "hidden";
               }}
             />
           ) : null}

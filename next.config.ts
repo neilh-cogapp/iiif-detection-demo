@@ -26,19 +26,25 @@ const nextConfig: NextConfig = {
     };
 
     // ONNX runtime dist directory for resolving bare file references
-    const ortDistDir = path.resolve(__dirname, 'node_modules/onnxruntime-web/dist');
+    const ortDistDir = path.resolve(__dirname, "node_modules/onnxruntime-web/dist");
 
     config.resolve.alias = {
       ...config.resolve.alias,
-      'onnxruntime-node$': false,
+      "onnxruntime-node$": false,
       // Force browser version of transformers.js (not node)
-      '@huggingface/transformers': path.resolve(__dirname, 'node_modules/@huggingface/transformers/dist/transformers.web.js'),
+      "@huggingface/transformers": path.resolve(
+        __dirname,
+        "node_modules/@huggingface/transformers/dist/transformers.web.js",
+      ),
       // Resolve bare ONNX runtime file references used by transformers.js v4
-      'ort.webgpu.bundle.min.mjs': path.join(ortDistDir, 'ort.webgpu.bundle.min.mjs'),
-      'ort-wasm-simd-threaded.asyncify.wasm': path.join(ortDistDir, 'ort-wasm-simd-threaded.asyncify.wasm'),
-      'ort-wasm-simd-threaded.jsep.wasm': path.join(ortDistDir, 'ort-wasm-simd-threaded.jsep.wasm'),
-      'ort-wasm-simd-threaded.wasm': path.join(ortDistDir, 'ort-wasm-simd-threaded.wasm'),
-      'ort-wasm-simd-threaded.jsep.mjs': path.join(ortDistDir, 'ort-wasm-simd-threaded.jsep.mjs'),
+      "ort.webgpu.bundle.min.mjs": path.join(ortDistDir, "ort.webgpu.bundle.min.mjs"),
+      "ort-wasm-simd-threaded.asyncify.wasm": path.join(
+        ortDistDir,
+        "ort-wasm-simd-threaded.asyncify.wasm",
+      ),
+      "ort-wasm-simd-threaded.jsep.wasm": path.join(ortDistDir, "ort-wasm-simd-threaded.jsep.wasm"),
+      "ort-wasm-simd-threaded.wasm": path.join(ortDistDir, "ort-wasm-simd-threaded.wasm"),
+      "ort-wasm-simd-threaded.jsep.mjs": path.join(ortDistDir, "ort-wasm-simd-threaded.jsep.mjs"),
     };
 
     return config;

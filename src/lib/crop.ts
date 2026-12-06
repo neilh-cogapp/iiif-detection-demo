@@ -42,9 +42,7 @@ export function suggestCrop(
     iiifRegion: "full",
   });
 
-  const obstacles = detections
-    .filter((d) => d.confidence >= obstacleThreshold)
-    .slice(0, 8); // 4^8 = 65k — keeps the loop cheap
+  const obstacles = detections.filter((d) => d.confidence >= obstacleThreshold).slice(0, 8); // 4^8 = 65k — keeps the loop cheap
 
   if (obstacles.length === 0) return fullImage();
 
@@ -62,7 +60,10 @@ export function suggestCrop(
   let bestArea = 0;
 
   for (let mask = 0; mask < 4 ** n; mask++) {
-    let left = 0, top = 0, right = imageWidth, bottom = imageHeight;
+    let left = 0,
+      top = 0,
+      right = imageWidth,
+      bottom = imageHeight;
     let m = mask;
     for (let i = 0; i < n; i++) {
       const side = m & 3; // 0=left 1=right 2=top 3=bottom

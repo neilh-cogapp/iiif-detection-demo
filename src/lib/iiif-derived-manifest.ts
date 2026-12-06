@@ -287,12 +287,7 @@ export function buildDerivedView({
     const cw = (canvas.width as number | undefined) ?? 0;
     const ch = (canvas.height as number | undefined) ?? 0;
     if (analysis.cropRegion && cw > 0 && ch > 0 && analysis.imageServiceUrl) {
-      const thumb = buildCropThumbnail(
-        analysis.imageServiceUrl,
-        analysis.cropRegion,
-        cw,
-        ch,
-      );
+      const thumb = buildCropThumbnail(analysis.imageServiceUrl, analysis.cropRegion, cw, ch);
       (canvas as Canvas & { thumbnail?: ThumbnailImage[] }).thumbnail = [thumb];
       if (!firstThumbnail) firstThumbnail = thumb;
     }

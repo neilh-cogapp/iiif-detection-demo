@@ -1,14 +1,20 @@
-'use client';
+"use client";
 
-import { useCallback, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { useCallback, useState } from "react";
+import { Loader2 } from "lucide-react";
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
-export default function ManifestForm({ onLoad, disabled }: { onLoad: (url: string) => void | Promise<void>; disabled: boolean }) {
-  const [url, setUrl] = useState('');
+export default function ManifestForm({
+  onLoad,
+  disabled,
+}: {
+  onLoad: (url: string) => void | Promise<void>;
+  disabled: boolean;
+}) {
+  const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,9 +27,9 @@ export default function ManifestForm({ onLoad, disabled }: { onLoad: (url: strin
       setError(null);
       try {
         await onLoad(trimmed);
-        setUrl('');
+        setUrl("");
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load manifest');
+        setError(err instanceof Error ? err.message : "Failed to load manifest");
       } finally {
         setLoading(false);
       }
@@ -47,7 +53,7 @@ export default function ManifestForm({ onLoad, disabled }: { onLoad: (url: strin
           className="text-xs"
         />
         <Button type="submit" size="sm" disabled={disabled || loading || !url.trim()}>
-          {loading ? <Loader2 className="size-4 animate-spin" /> : 'Load'}
+          {loading ? <Loader2 className="size-4 animate-spin" /> : "Load"}
         </Button>
       </div>
       {error && <p className="text-xs text-destructive break-words">{error}</p>}

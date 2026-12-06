@@ -65,8 +65,8 @@ function ViewerInner() {
         <Alert variant="destructive" className="max-w-lg">
           <AlertTitle>No viewer session found</AlertTitle>
           <AlertDescription>
-            Open the workbench, load a IIIF manifest, run detection on at least
-            one image, then click <strong>Open in viewer</strong>.
+            Open the workbench, load a IIIF manifest, run detection on at least one image, then
+            click <strong>Open in viewer</strong>.
           </AlertDescription>
         </Alert>
       </CenteredNotice>

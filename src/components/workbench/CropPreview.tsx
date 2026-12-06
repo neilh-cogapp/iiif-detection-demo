@@ -39,7 +39,17 @@ export function CropPreview({
 
     canvas.width = displayWidth;
     canvas.height = displayHeight;
-    ctx.drawImage(image, crop.x, crop.y, crop.width, crop.height, 0, 0, displayWidth, displayHeight);
+    ctx.drawImage(
+      image,
+      crop.x,
+      crop.y,
+      crop.width,
+      crop.height,
+      0,
+      0,
+      displayWidth,
+      displayHeight,
+    );
   }, [image, result, maxWidth, maxHeight]);
 
   const handleDownload = useCallback(() => {

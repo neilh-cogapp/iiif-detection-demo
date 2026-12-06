@@ -10,7 +10,10 @@ export default function ModelStatus({ loading, ready }: { loading: boolean; read
   }
   if (ready) {
     return (
-      <p className="text-xs text-green-600 inline-flex items-center gap-1" title="Inference runs locally in your browser.">
+      <p
+        className="text-xs text-green-600 inline-flex items-center gap-1"
+        title="Inference runs locally in your browser."
+      >
         <CheckCircle2 className="size-3" /> Model ready
       </p>
     );

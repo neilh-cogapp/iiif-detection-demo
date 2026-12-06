@@ -61,14 +61,10 @@ export default function EmptyState({
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-foreground text-background">
                   <Icon className="size-4" />
                 </span>
-                <span className="font-mono text-xs text-muted-foreground">
-                  0{i + 1}
-                </span>
+                <span className="font-mono text-xs text-muted-foreground">0{i + 1}</span>
               </div>
               <h3 className="mt-3 text-sm font-semibold">{step.title}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                {step.body}
-              </p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.body}</p>
             </div>
           );
         })}
@@ -115,7 +111,8 @@ export default function EmptyState({
           All inference runs in your browser. Uploaded images don&rsquo;t leave your device.
         </p>
         <p>
-          Detection accuracy can vary. Adjust the confidence slider if charts are missed or you get false positives.
+          Detection accuracy can vary. Adjust the confidence slider if charts are missed or you get
+          false positives.
         </p>
       </div>
     </div>

@@ -6,10 +6,7 @@ import { ContactSheet } from "@/components/workbench/ContactSheet";
 import { WelcomeOverlay } from "@/components/workbench/WelcomeOverlay";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-  type ModelType,
-  useColorChartDetector,
-} from "@/hooks/useColorChartDetector";
+import { type ModelType, useColorChartDetector } from "@/hooks/useColorChartDetector";
 import {
   type IIIFImage,
   type IIIFManifest,
@@ -57,8 +54,10 @@ export function Workbench() {
   const [started, setStarted] = useState(false);
   const [bootDone, setBootDone] = useState(false);
 
-  const { isReady, isLoading, loadProgress, isDetecting, error, detect } =
-    useColorChartDetector({ modelType, autoLoad: started });
+  const { isReady, isLoading, loadProgress, isDetecting, error, detect } = useColorChartDetector({
+    modelType,
+    autoLoad: started,
+  });
 
   // Dismiss the welcome overlay for good once the first load completes.
   // Later model switches are surfaced by the sidebar's own loading state.
@@ -72,14 +71,16 @@ export function Workbench() {
 
   // Derive the displayed result from either IIIF results or the local file upload
   const displayedResult = imageSource?.iiifMetadata
-    ? (selectedImageId ? results[selectedImageId] ?? null : null)
+    ? selectedImageId
+      ? (results[selectedImageId] ?? null)
+      : null
     : uploadResult;
 
   // The current image's tightened crop, if any. IIIF images key on their id;
   // a local upload uses a fixed key.
   const segmentKey =
     selectedImageId ?? (imageSource && !imageSource.iiifMetadata ? "__upload__" : null);
-  const currentSegment = segmentKey ? segments[segmentKey] ?? null : null;
+  const currentSegment = segmentKey ? (segments[segmentKey] ?? null) : null;
   const setCurrentSegment = useCallback(
     (s: SegmentResult | null) => {
       if (!segmentKey) return;
@@ -311,7 +312,13 @@ export function Workbench() {
   return (
     <div className="relative grid grid-cols-12 min-h-screen">
       {!bootDone && (
-        <WelcomeOverlay loading={isLoading} progress={loadProgress} ready={isReady} error={error} onBegin={() => setStarted(true)} />
+        <WelcomeOverlay
+          loading={isLoading}
+          progress={loadProgress}
+          ready={isReady}
+          error={error}
+          onBegin={() => setStarted(true)}
+        />
       )}
 
       <Sidebar
@@ -320,7 +327,10 @@ export function Workbench() {
         selectedImageId={selectedImageId}
         imageStatuses={statuses}
         detectionCounts={Object.fromEntries(
-          Object.entries(results).map(([id, r]) => [id, r.detections.filter((d) => d.confidence >= confThreshold).length]),
+          Object.entries(results).map(([id, r]) => [
+            id,
+            r.detections.filter((d) => d.confidence >= confThreshold).length,
+          ]),
         )}
         modelType={modelType}
         modelReady={isReady}
@@ -357,22 +367,26 @@ export function Workbench() {
                 <div className="inline-flex rounded-md border bg-muted p-0.5 gap-0.5">
                   <button
                     type="button"
-                    onClick={() => setViewMode('single')}
+                    onClick={() => setViewMode("single")}
                     className={[
-                      'flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors',
-                      viewMode === 'single' ? 'bg-background shadow text-foreground' : 'text-muted-foreground hover:text-foreground',
-                    ].join(' ')}
+                      "flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors",
+                      viewMode === "single"
+                        ? "bg-background shadow text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
+                    ].join(" ")}
                   >
                     <ScanLine className="size-3.5" />
                     Single
                   </button>
                   <button
                     type="button"
-                    onClick={() => setViewMode('contact-sheet')}
+                    onClick={() => setViewMode("contact-sheet")}
                     className={[
-                      'flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors',
-                      viewMode === 'contact-sheet' ? 'bg-background shadow text-foreground' : 'text-muted-foreground hover:text-foreground',
-                    ].join(' ')}
+                      "flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors",
+                      viewMode === "contact-sheet"
+                        ? "bg-background shadow text-foreground"
+                        : "text-muted-foreground hover:text-foreground",
+                    ].join(" ")}
                   >
                     <LayoutGrid className="size-3.5" />
                     Contact sheet
@@ -399,7 +413,7 @@ export function Workbench() {
             </div>
           )}
 
-          {viewMode === 'contact-sheet' && manifest ? (
+          {viewMode === "contact-sheet" && manifest ? (
             <ContactSheet
               manifest={manifest}
               results={results}
@@ -407,7 +421,7 @@ export function Workbench() {
               confThreshold={confThreshold}
               onConfThresholdChange={handleConfThresholdChange}
               onSelectImage={(image) => {
-                setViewMode('single');
+                setViewMode("single");
                 void showResultFor(image);
               }}
             />
@@ -418,12 +432,18 @@ export function Workbench() {
                   to the bottom of the viewport on the empty/landing state. */}
               <div className="mt-auto pt-6 flex items-end justify-between gap-3 text-sm text-muted-foreground">
                 <span>
-                  Questions?{' '}
+                  Questions?{" "}
                   <a href="mailto:iiif@cogapp.com" className="underline hover:text-foreground">
                     iiif@cogapp.com
                   </a>
                 </span>
-                <a href="https://www.cogapp.com" target="_blank" rel="noopener noreferrer" aria-label="Cogapp" className="inline-block">
+                <a
+                  href="https://www.cogapp.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Cogapp"
+                  className="inline-block"
+                >
                   {/* oxlint-disable-next-line nextjs/no-img-element */}
                   <img src="/cogapp-logo.svg" alt="Cogapp" className="h-4 w-auto" />
                 </a>

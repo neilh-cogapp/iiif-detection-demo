@@ -157,8 +157,7 @@ export function PacmanEat({
       const p = Math.min(1, (ts - startTs) / duration);
       const pos = posAt(p * totalLen);
 
-      pac.style.transform =
-        `translate(${pos.x - pacSize / 2}px, ${pos.y - pacSize / 2}px) rotate(${pos.angle}deg)`;
+      pac.style.transform = `translate(${pos.x - pacSize / 2}px, ${pos.y - pacSize / 2}px) rotate(${pos.angle}deg)`;
 
       // Bite out any box Pac-Man's mouth has entered.
       boxes.forEach((b, i) => {

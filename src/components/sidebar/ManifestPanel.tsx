@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
-import type { IIIFImage, IIIFManifest } from '@/lib/iiif';
-import { XCircle } from 'lucide-react';
-import ThumbnailRow from './ThumbnailRow';
-import { ImageStatus } from '@/types/image';
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import type { IIIFImage, IIIFManifest } from "@/lib/iiif";
+import { XCircle } from "lucide-react";
+import ThumbnailRow from "./ThumbnailRow";
+import { ImageStatus } from "@/types/image";
 
 export default function ManifestPanel({
   manifest,
@@ -38,13 +38,19 @@ export default function ManifestPanel({
             </p>
             <p className="text-xs text-muted-foreground">
               {manifest.images.length} image
-              {manifest.images.length !== 1 ? 's' : ''}{' '}
+              {manifest.images.length !== 1 ? "s" : ""}{" "}
               <Badge variant="secondary" className="text-[12px] px-1 py-0">
                 v{manifest.version}
               </Badge>
             </p>
           </div>
-          <Button type="button" size="sm" variant="ghost" onClick={onClear} className="shrink-0 text-xs">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={onClear}
+            className="shrink-0 text-xs"
+          >
             <XCircle className="size-3.5 mr-1" />
             Clear
           </Button>
@@ -68,7 +74,7 @@ export default function ManifestPanel({
               key={image.id}
               image={image}
               selected={image.id === selectedImageId}
-              status={statuses[image.id] ?? 'idle'}
+              status={statuses[image.id] ?? "idle"}
               detectionCount={detectionCounts[image.id] ?? 0}
               disabled={busy}
               onClick={() => onSelect(image)}

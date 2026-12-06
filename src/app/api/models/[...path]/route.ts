@@ -54,10 +54,7 @@ function getClient(): S3Client {
   return cachedClient;
 }
 
-export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ path: string[] }> },
-) {
+export async function GET(_request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const [modelKey, ...rest] = path;
 

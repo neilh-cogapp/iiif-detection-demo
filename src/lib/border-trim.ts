@@ -47,20 +47,32 @@ export function trimUniformMargins(
 
   // Background colour: median of four corner patches of the rect.
   const c = Math.max(4, Math.floor(Math.min(W, H) * cornerFrac));
-  const rs: number[] = [], gs: number[] = [], bs: number[] = [];
+  const rs: number[] = [],
+    gs: number[] = [],
+    bs: number[] = [];
   const corners: Array<[number, number]> = [
-    [X0, Y0], [X1 - c, Y0], [X0, Y1 - c], [X1 - c, Y1 - c],
+    [X0, Y0],
+    [X1 - c, Y0],
+    [X0, Y1 - c],
+    [X1 - c, Y1 - c],
   ];
   for (const [px, py] of corners) {
     for (let y = py; y < py + c; y++) {
       for (let x = px; x < px + c; x++) {
         const o = y * stride + x * 4;
-        rs.push(d[o]); gs.push(d[o + 1]); bs.push(d[o + 2]);
+        rs.push(d[o]);
+        gs.push(d[o + 1]);
+        bs.push(d[o + 2]);
       }
     }
   }
-  const median = (a: number[]) => { a.sort((m, n) => m - n); return a[a.length >> 1]; };
-  const bgR = median(rs), bgG = median(gs), bgB = median(bs);
+  const median = (a: number[]) => {
+    a.sort((m, n) => m - n);
+    return a[a.length >> 1];
+  };
+  const bgR = median(rs),
+    bgG = median(gs),
+    bgB = median(bs);
 
   const rowBgFrac = (y: number) => {
     let bg = 0;

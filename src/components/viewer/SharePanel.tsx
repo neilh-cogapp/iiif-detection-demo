@@ -36,11 +36,7 @@ export function SharePanel({ derivedManifest, showJson, onToggleJson }: SharePan
 
   return (
     <div className="flex items-center gap-2">
-      <Button
-        variant={showJson ? "secondary" : "outline"}
-        size="sm"
-        onClick={onToggleJson}
-      >
+      <Button variant={showJson ? "secondary" : "outline"} size="sm" onClick={onToggleJson}>
         {showJson ? "Hide JSON" : "Show JSON"}
       </Button>
       <Button variant="outline" size="sm" onClick={copyManifest}>

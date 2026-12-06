@@ -43,10 +43,7 @@ test("auto-runs detection when a manifest loads", async ({ page }) => {
   const found = page.getByText(/\d+ detections? · \d+ms/);
   const detectionError = page.getByText("Detection error");
   await expect(found.or(detectionError)).toBeVisible({ timeout: LOAD_TIMEOUT });
-  await expect(
-    detectionError,
-    "auto-start inference threw a detection error",
-  ).toBeHidden();
+  await expect(detectionError, "auto-start inference threw a detection error").toBeHidden();
 });
 
 for (const { button, engine } of MODELS) {
@@ -83,18 +80,10 @@ for (const { button, engine } of MODELS) {
     await expect(found.or(detectionError)).toBeVisible({
       timeout: LOAD_TIMEOUT,
     });
-    await expect(
-      detectionError,
-      `${button} inference threw a detection error`
-    ).toBeHidden();
+    await expect(detectionError, `${button} inference threw a detection error`).toBeHidden();
 
     // "{N} detection(s) · {ms}ms" — N is the count the model reported.
-    const count = Number(
-      (await found.textContent())?.match(/(\d+) detections? ·/)?.[1] ?? "0"
-    );
-    expect(
-      count,
-      `${button} should detect at least one chart in the fixture`
-    ).toBeGreaterThan(0);
+    const count = Number((await found.textContent())?.match(/(\d+) detections? ·/)?.[1] ?? "0");
+    expect(count, `${button} should detect at least one chart in the fixture`).toBeGreaterThan(0);
   });
 }

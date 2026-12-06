@@ -62,7 +62,9 @@ function loadTransformers(): Promise<TransformersModule> {
 
 // AutoModel return type, narrowed to what we call.
 type SegModel = {
-  (inputs: Record<string, unknown>): Promise<Record<string, { data: ArrayLike<number>; dims: number[] }>>;
+  (
+    inputs: Record<string, unknown>,
+  ): Promise<Record<string, { data: ArrayLike<number>; dims: number[] }>>;
   dispose?: () => Promise<unknown>;
 };
 

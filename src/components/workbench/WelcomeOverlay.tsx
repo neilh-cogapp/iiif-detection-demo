@@ -31,13 +31,7 @@ interface WelcomeOverlayProps {
  * sizeable download, so loading is deferred behind an explicit click rather
  * than firing on mount.
  */
-export function WelcomeOverlay({
-  loading,
-  progress,
-  ready,
-  error,
-  onBegin,
-}: WelcomeOverlayProps) {
+export function WelcomeOverlay({ loading, progress, ready, error, onBegin }: WelcomeOverlayProps) {
   // Map the real 0–1 weight-download fraction onto 5–95% of the bar, leaving
   // headroom for the un-instrumented tail (ONNX runtime fetch + session init).
   useEffect(() => {
@@ -49,9 +43,12 @@ export function WelcomeOverlay({
   useEffect(() => {
     if (ready) NProgress.done();
   }, [ready]);
-  useEffect(() => () => {
-    NProgress.done();
-  }, []);
+  useEffect(
+    () => () => {
+      NProgress.done();
+    },
+    [],
+  );
 
   if (ready) return null;
 
@@ -63,8 +60,8 @@ export function WelcomeOverlay({
         <div className="space-y-2 text-center">
           <p>
             This prototype detects calibration charts and similar items in cultural heritage images.
-            It uses a small, fine-tuned object detection model that runs directly in your web browser.
-            Click below to start a one-time download of the model (~25MB).
+            It uses a small, fine-tuned object detection model that runs directly in your web
+            browser. Click below to start a one-time download of the model (~25MB).
           </p>
         </div>
 
@@ -75,7 +72,9 @@ export function WelcomeOverlay({
               <Button onClick={onBegin}>Try again</Button>
             </>
           ) : loading ? (
-            <p className="text-sm text-muted-foreground tabular-nums">Downloading model… {percent}%</p>
+            <p className="text-sm text-muted-foreground tabular-nums">
+              Downloading model… {percent}%
+            </p>
           ) : (
             <Button size="lg" onClick={onBegin}>
               Ready to begin

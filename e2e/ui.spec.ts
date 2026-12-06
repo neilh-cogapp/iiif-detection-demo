@@ -11,12 +11,8 @@ const MODEL_BUTTONS = ["RF-DETR nano", "RF-DETR small"];
 test("page loads with the welcome screen", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/chart/i);
-  await expect(
-    page.getByRole("heading", { name: "IIIF colour chart detection" })
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Ready to begin" })
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "IIIF colour chart detection" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ready to begin" })).toBeVisible();
 });
 
 // One test per model button so a missing/renamed button names itself in the
@@ -25,9 +21,7 @@ test("page loads with the welcome screen", async ({ page }) => {
 for (const label of MODEL_BUTTONS) {
   test(`model button present: ${label}`, async ({ page }) => {
     await page.goto("/");
-    await expect(
-      page.getByRole("button", { name: label, exact: true })
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: label, exact: true })).toBeVisible();
   });
 }
 

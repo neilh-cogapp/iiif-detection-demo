@@ -1,8 +1,4 @@
-import type {
-  BoundingBox,
-  Detection,
-  DetectionResult,
-} from "@/types/detection";
+import type { BoundingBox, Detection, DetectionResult } from "@/types/detection";
 import { suggestCrop } from "@/lib/crop";
 
 // Dynamically import transformers.js to avoid SSR issues
@@ -21,18 +17,14 @@ export type ProgressCallback = (fraction: number) => void;
 type TransformersProgressCallback = NonNullable<
   Parameters<TransformersModule["pipeline"]>[2]
 >["progress_callback"];
-type TransformersProgressInfo = Parameters<
-  NonNullable<TransformersProgressCallback>
->[0];
+type TransformersProgressInfo = Parameters<NonNullable<TransformersProgressCallback>>[0];
 
 /**
  * transformers.js fires progress_callback once per file (config, weights, …).
  * Sum loaded/total across every file seen so the reported fraction only ever
  * climbs, instead of resetting each time a new file starts downloading.
  */
-function makeProgressAggregator(
-  onProgress?: ProgressCallback,
-): TransformersProgressCallback {
+function makeProgressAggregator(onProgress?: ProgressCallback): TransformersProgressCallback {
   if (!onProgress) return undefined;
   const files = new Map<string, { loaded: number; total: number }>();
   return (info: TransformersProgressInfo) => {
@@ -86,7 +78,7 @@ const TARGET_LABELS = new Set<string>([...CLASS_NAMES, OUTPUT_CLASS_NAME]);
 // Matched to v7-100ep (Run D). Its chart confidences max at ~0.24, so
 // the typical 0.25 threshold suppresses every chart. 0.10 is the sweet
 // spot per the threshold sweep: mAP@50 0.886, ~1.1 predictions per image.
-const DEFAULT_CONF_THRESHOLD = 0.10;
+const DEFAULT_CONF_THRESHOLD = 0.1;
 const DEFAULT_IOU_THRESHOLD = 0.45;
 const MAX_DETECTIONS = 10;
 
@@ -261,16 +253,17 @@ export class UnifiedDetector {
     options: {
       confThreshold?: number;
       iouThreshold?: number;
-    } = {}
+    } = {},
   ): Promise<DetectionResult> {
     if (!this.loaded) {
-      console.log(`Model not loaded, calling load(${this.modelConfig.modelId})`)
+      console.log(`Model not loaded, calling load(${this.modelConfig.modelId})`);
       // Go through load() (not loadModel()) so an in-flight load is reused
       // instead of kicking off a second download.
       await this.load();
     }
 
-    const confThreshold = options.confThreshold ?? this.config.confThreshold ?? DEFAULT_CONF_THRESHOLD;
+    const confThreshold =
+      options.confThreshold ?? this.config.confThreshold ?? DEFAULT_CONF_THRESHOLD;
     const iouThreshold = options.iouThreshold ?? this.config.iouThreshold ?? DEFAULT_IOU_THRESHOLD;
 
     const startTime = performance.now();
@@ -323,10 +316,7 @@ export class UnifiedDetector {
 
     if (engine === "rfdetr" && this.rfdetrModel) {
       // RF-DETR inference via transformers.js AutoModel
-      rawDetections = await this.runRfdetrInference(
-        imageSource,
-        confThreshold
-      );
+      rawDetections = await this.runRfdetrInference(imageSource, confThreshold);
     } else {
       throw new Error("No model available for inference");
     }
@@ -339,11 +329,7 @@ export class UnifiedDetector {
       : rawDetections;
 
     // Convert to our Detection interface and limit to top N by confidence
-    const allDetections = this.convertToDetections(
-      nmsDetections,
-      imageWidth,
-      imageHeight
-    );
+    const allDetections = this.convertToDetections(nmsDetections, imageWidth, imageHeight);
 
     // Sort by confidence and keep only top N
     const detections = allDetections
@@ -388,10 +374,7 @@ export class UnifiedDetector {
    * Preprocess an image for RF-DETR: square-stretch to res×res (the model's own
    * preprocessing) and build a CHW float32 plane with ImageNet normalization.
    */
-  private async preprocessRfdetr(
-    imageSource: string,
-    res: number
-  ): Promise<Float32Array> {
+  private async preprocessRfdetr(imageSource: string, res: number): Promise<Float32Array> {
     const img = await this.loadImage(imageSource);
     const canvas = document.createElement("canvas");
     canvas.width = res;
@@ -423,7 +406,7 @@ export class UnifiedDetector {
     numQueries: number,
     logits: Float32Array,
     numClasses: number,
-    confThreshold: number
+    confThreshold: number,
   ): Array<{
     label: string;
     score: number;
@@ -523,13 +506,15 @@ export class UnifiedDetector {
    */
   private async runRfdetrInference(
     imageSource: string,
-    confThreshold: number
-  ): Promise<Array<{
-    label: string;
-    score: number;
-    box: { xmin: number; ymin: number; xmax: number; ymax: number };
-    index: number;
-  }>> {
+    confThreshold: number,
+  ): Promise<
+    Array<{
+      label: string;
+      score: number;
+      box: { xmin: number; ymin: number; xmax: number; ymax: number };
+      index: number;
+    }>
+  > {
     if (!this.rfdetrModel) {
       throw new Error("RF-DETR model not loaded");
     }
@@ -545,7 +530,7 @@ export class UnifiedDetector {
       output.pred_boxes.dims[1] as number,
       output.logits.data as Float32Array, // [1, 300, C]
       output.logits.dims[2] as number,
-      confThreshold
+      confThreshold,
     );
   }
 
@@ -559,7 +544,7 @@ export class UnifiedDetector {
       box: { xmin: number; ymin: number; xmax: number; ymax: number };
       index: number;
     }>,
-    iouThreshold: number
+    iouThreshold: number,
   ) {
     if (detections.length === 0) return [];
 
@@ -590,7 +575,7 @@ export class UnifiedDetector {
    */
   private calculateIoU(
     boxA: { xmin: number; ymin: number; xmax: number; ymax: number },
-    boxB: { xmin: number; ymin: number; xmax: number; ymax: number }
+    boxB: { xmin: number; ymin: number; xmax: number; ymax: number },
   ): number {
     const x1 = Math.max(boxA.xmin, boxB.xmin);
     const y1 = Math.max(boxA.ymin, boxB.ymin);
@@ -618,7 +603,7 @@ export class UnifiedDetector {
       index: number;
     }>,
     imageWidth: number,
-    imageHeight: number
+    imageHeight: number,
   ): Detection[] {
     return pipelineOutput
       .filter((det) => {
@@ -687,8 +672,7 @@ export function getDetector(config?: Partial<DetectorConfig>): UnifiedDetector {
     !!config &&
     ((config.modelType !== undefined &&
       config.modelType !== defaultDetector.modelConfig.modelType) ||
-      (config.modelId !== undefined &&
-        config.modelId !== defaultDetector.modelConfig.modelId));
+      (config.modelId !== undefined && config.modelId !== defaultDetector.modelConfig.modelId));
 
   if (!defaultDetector || wantsDifferent) {
     // Release the previous model before swapping it out — otherwise its ONNX

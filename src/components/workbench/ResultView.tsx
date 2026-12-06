@@ -71,9 +71,7 @@ export default function ResultView({
     [result, confThreshold],
   );
 
-  const visibleIds = hoveredDetectionId
-    ? [hoveredDetectionId]
-    : visibleDetections.map((d) => d.id);
+  const visibleIds = hoveredDetectionId ? [hoveredDetectionId] : visibleDetections.map((d) => d.id);
 
   const liveCrop = useMemo(
     () =>
@@ -179,7 +177,11 @@ export default function ResultView({
           )}
         </div>
         <div className="flex items-center gap-2">
-          <Checkbox id="overlay" checked={showCropOverlay} onCheckedChange={(v) => onToggleOverlay(v === true)} />
+          <Checkbox
+            id="overlay"
+            checked={showCropOverlay}
+            onCheckedChange={(v) => onToggleOverlay(v === true)}
+          />
           <Label htmlFor="overlay" className="text-sm">
             Crop overlay
           </Label>
@@ -232,8 +234,8 @@ export default function ResultView({
               <div className="mt-3 space-y-2">
                 <p className="text-sm text-muted-foreground">
                   {visibleDetections.length} detection
-                  {visibleDetections.length !== 1 ? 's' : ''}
-                  {' · '}
+                  {visibleDetections.length !== 1 ? "s" : ""}
+                  {" · "}
                   {result.inferenceTime.toFixed(0)}ms
                 </p>
                 <div className="flex items-center gap-3">
@@ -250,12 +252,14 @@ export default function ResultView({
                     onChange={(e) => onConfThresholdChange(Number(e.target.value))}
                     className="flex-1 accent-foreground"
                   />
-                  <span className="w-9 text-right text-xs tabular-nums text-muted-foreground">{(confThreshold * 100).toFixed(0)}%</span>
+                  <span className="w-9 text-right text-xs tabular-nums text-muted-foreground">
+                    {(confThreshold * 100).toFixed(0)}%
+                  </span>
                 </div>
                 <div>
                   <Label htmlFor="conf" className="text-xs whitespace-nowrap">
                     {confThreshold < 0.25 ? `Less certain` : ` `}
-                    {confThreshold > 0.90 ? `More certain` : ``}
+                    {confThreshold > 0.9 ? `More certain` : ``}
                   </Label>
                 </div>
               </div>
@@ -270,19 +274,39 @@ export default function ResultView({
                 <CardTitle className="text-base">Crop preview</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
-                <CropPreview image={imageSource.image} result={liveResult} iiifCropUrl={cropImageUrl} />
+                <CropPreview
+                  image={imageSource.image}
+                  result={liveResult}
+                  iiifCropUrl={cropImageUrl}
+                />
 
                 <div className="border-t pt-3 space-y-2">
                   <div className="flex items-center gap-2">
                     {segment ? (
-                      <Button variant="outline" size="sm" className="flex-1" onClick={() => onSegmentChange(null)} disabled={segmenting}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={() => onSegmentChange(null)}
+                        disabled={segmenting}
+                      >
                         <RotateCcw className="size-3.5 mr-1.5" />
                         Revert to detected crop
                       </Button>
                     ) : (
-                      <Button variant="outline" size="sm" className="flex-1" onClick={handleSegment} disabled={segmenting || !liveCrop}>
-                        {segmenting ? <Loader2 className="size-3.5 mr-1.5 animate-spin" /> : <Crop className="size-3.5 mr-1.5" />}
-                        {segmenting ? 'Processing…' : 'Tighten crop'}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="flex-1"
+                        onClick={handleSegment}
+                        disabled={segmenting || !liveCrop}
+                      >
+                        {segmenting ? (
+                          <Loader2 className="size-3.5 mr-1.5 animate-spin" />
+                        ) : (
+                          <Crop className="size-3.5 mr-1.5" />
+                        )}
+                        {segmenting ? "Processing…" : "Tighten crop"}
                       </Button>
                     )}
                     <Badge variant="secondary" className="shrink-0">
@@ -290,13 +314,15 @@ export default function ResultView({
                     </Badge>
                   </div>
 
-                  {!segment && !segmenting && !modelLoaded && <p className="text-xs text-muted-foreground">Needs additional download.</p>}
+                  {!segment && !segmenting && !modelLoaded && (
+                    <p className="text-xs text-muted-foreground">Needs additional download.</p>
+                  )}
 
                   {segmenting && (
                     <p className="text-xs text-muted-foreground">
                       {segProgress > 0 && segProgress < 1
                         ? `Loading model… ${(segProgress * 100).toFixed(0)}% (≈94 MB first run)`
-                        : 'Running…'}
+                        : "Running…"}
                     </p>
                   )}
 
@@ -305,7 +331,11 @@ export default function ResultView({
                   {segment && (
                     <div className="flex items-start gap-3">
                       {/* oxlint-disable-next-line nextjs/no-img-element -- data: URL, next/image can't optimize it */}
-                      <img src={segment.maskDataUrl} alt="Segmentation matte" className="size-16 rounded border object-cover bg-muted" />
+                      <img
+                        src={segment.maskDataUrl}
+                        alt="Segmentation matte"
+                        className="size-16 rounded border object-cover bg-muted"
+                      />
                       {/* <p className="text-xs text-muted-foreground">
                         {segment.tightened ? 'Tightened to ' : 'No suitable tightening identified.'}~{(segment.coverage * 100).toFixed(0)}%
                         of original area. Processing time: {segment.inferenceTime.toFixed(0)}ms.
@@ -317,7 +347,9 @@ export default function ResultView({
             </Card>
           ) : result ? (
             <Card>
-              <CardContent className="py-8 text-center text-muted-foreground text-sm">No color chart detected.</CardContent>
+              <CardContent className="py-8 text-center text-muted-foreground text-sm">
+                No color chart detected.
+              </CardContent>
             </Card>
           ) : null}
 
@@ -335,7 +367,9 @@ export default function ResultView({
                   disabled={visibleDetections.length === 0}
                 >
                   {copied ? <Check className="size-4 mr-2" /> : <Copy className="size-4 mr-2" />}
-                  {copied ? 'Copied annotation page' : `Copy as annotations (${visibleDetections.length})`}
+                  {copied
+                    ? "Copied annotation page"
+                    : `Copy as annotations (${visibleDetections.length})`}
                 </Button>
               </CardContent>
             </Card>
@@ -344,9 +378,7 @@ export default function ResultView({
           {result && (
             <Card>
               <CardHeader>
-                <CardTitle className="text-sm">
-                  Detections
-                </CardTitle>
+                <CardTitle className="text-sm">Detections</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul
@@ -369,18 +401,20 @@ export default function ResultView({
                             onFocus={() => onHoverDetection(det.id)}
                             onBlur={() => onHoverDetection(null)}
                             className={[
-                              'flex w-full items-center justify-between text-sm rounded px-2 py-1 cursor-pointer',
-                              hoveredDetectionId === det.id ? 'bg-muted' : 'hover:bg-muted/50',
-                            ].join(' ')}
+                              "flex w-full items-center justify-between text-sm rounded px-2 py-1 cursor-pointer",
+                              hoveredDetectionId === det.id ? "bg-muted" : "hover:bg-muted/50",
+                            ].join(" ")}
                           >
-                          <Badge
-                            className="text-white border-transparent"
-                            style={{ backgroundColor: confidenceColor(det.confidence) }}
-                            title="Colour chart or ruler used to calibrate the photo"
-                          >
-                            {det.className}
-                          </Badge>
-                          <span className="text-muted-foreground">{(det.confidence * 100).toFixed(1)}%</span>
+                            <Badge
+                              className="text-white border-transparent"
+                              style={{ backgroundColor: confidenceColor(det.confidence) }}
+                              title="Colour chart or ruler used to calibrate the photo"
+                            >
+                              {det.className}
+                            </Badge>
+                            <span className="text-muted-foreground">
+                              {(det.confidence * 100).toFixed(1)}%
+                            </span>
                           </button>
                         </li>
                       ))

@@ -41,7 +41,11 @@ export function ViewerHeader({
           </div>
         </div>
 
-        <SharePanel derivedManifest={derivedManifest} showJson={showJson} onToggleJson={onToggleJson} />
+        <SharePanel
+          derivedManifest={derivedManifest}
+          showJson={showJson}
+          onToggleJson={onToggleJson}
+        />
 
         <a
           href={manifestUrl}

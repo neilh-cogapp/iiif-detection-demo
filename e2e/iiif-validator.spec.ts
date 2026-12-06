@@ -6,10 +6,7 @@ import { promisify } from "node:util";
 
 import { expect, test } from "@playwright/test";
 
-import {
-  buildDerivedView,
-  type CanvasAnalysis,
-} from "../src/lib/iiif-derived-manifest";
+import { buildDerivedView, type CanvasAnalysis } from "../src/lib/iiif-derived-manifest";
 
 /**
  * IIIF Presentation API validator round-trip — uses the *offline* validator
@@ -31,12 +28,10 @@ import {
  * defaults to a sibling working-copy. Tests skip cleanly if it's not present.
  */
 
-const VALIDATOR_DIR =
-  process.env.IIIF_VALIDATOR_DIR ?? "/Users/neilh/w/presentation-validator";
+const VALIDATOR_DIR = process.env.IIIF_VALIDATOR_DIR ?? "/Users/neilh/w/presentation-validator";
 
 // Cookbook recipe 0001 — Minimum Viable Manifest, a canonical valid v3 source.
-const COOKBOOK_MANIFEST =
-  "https://iiif.io/api/cookbook/recipe/0001-mvm-image/manifest.json";
+const COOKBOOK_MANIFEST = "https://iiif.io/api/cookbook/recipe/0001-mvm-image/manifest.json";
 
 interface ValidatorResult {
   okay: 0 | 1;
@@ -70,7 +65,9 @@ async function validatorAvailable(): Promise<boolean> {
 }
 
 /** Write a manifest object to a fresh temp dir as `manifest.json` for the CLI. */
-async function writeManifestTmp(manifest: unknown): Promise<{ file: string; cleanup: () => Promise<void> }> {
+async function writeManifestTmp(
+  manifest: unknown,
+): Promise<{ file: string; cleanup: () => Promise<void> }> {
   const dir = await mkdtemp(path.join(tmpdir(), "iiif-derived-"));
   const file = path.join(dir, "manifest.json");
   await writeFile(file, JSON.stringify(manifest, null, 2), "utf8");
@@ -120,7 +117,8 @@ test.describe("IIIF v3 validator round-trip", () => {
               confidence: 0.87,
             },
           ],
-          imageServiceUrl: "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+          imageServiceUrl:
+            "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
         },
       ],
     ]);
@@ -162,7 +160,8 @@ test.describe("IIIF v3 validator round-trip", () => {
               confidence: 0.87,
             },
           ],
-          imageServiceUrl: "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
+          imageServiceUrl:
+            "https://iiif.io/api/image/3.0/example/reference/918ecd18c2592080851777620de9bcb5-gottingen",
         },
       ],
     ]);
@@ -176,10 +175,22 @@ test.describe("IIIF v3 validator round-trip", () => {
       },
     }).manifest as unknown as {
       id: string;
-      thumbnail?: Array<{ id: string; type: string; format: string; width: number; height: number }>;
+      thumbnail?: Array<{
+        id: string;
+        type: string;
+        format: string;
+        width: number;
+        height: number;
+      }>;
       items: Array<{
         id: string;
-        thumbnail?: Array<{ id: string; type: string; format: string; width: number; height: number }>;
+        thumbnail?: Array<{
+          id: string;
+          type: string;
+          format: string;
+          width: number;
+          height: number;
+        }>;
         annotations?: Array<{
           type: string;
           items: Array<{
