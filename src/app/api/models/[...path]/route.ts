@@ -25,9 +25,10 @@ const ALLOWED_MODELS = new Set([
   "rfdetr-small",
 ]);
 
-// Presigned URL lifetime. Long enough to download a ~190 MB model on a slow
-// connection without the signature expiring mid-transfer.
-const PRESIGN_EXPIRES_IN = 60 * 60; // 1 hour
+// Presigned URL lifetime. Kept short so copied links stop working quickly.
+// Expiry is checked when a download starts, so a slow download that began in
+// time still finishes.
+const PRESIGN_EXPIRES_IN = 5 * 60;
 
 let cachedClient: S3Client | null = null;
 
