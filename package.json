@@ -16,7 +16,7 @@
     "@huggingface/transformers": "^4.3.2",
     "@iiif/parser": "^2.2.14",
     "@iiif/presentation-3": "^2.2.4",
-    "@samvera/clover-iiif": "^3.17.0",
+    "@nulib/clover": "^4.12.7",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

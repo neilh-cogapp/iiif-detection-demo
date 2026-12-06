@@ -12,9 +12,10 @@ import {
 } from "@/lib/iiif-derived-manifest";
 import { type ViewerSession } from "@/lib/viewer-session";
 import { ViewerHeader } from "./ViewerHeader";
+import "@nulib/clover/styles.css";
 
 // Clover embeds OpenSeadragon and touches window — load client-only.
-const CloverViewer = dynamic(() => import("@samvera/clover-iiif/viewer"), {
+const CloverViewer = dynamic(() => import("@nulib/clover/viewer"), {
   ssr: false,
   loading: () => (
     <div className="w-full h-full flex items-center justify-center text-sm text-muted-foreground bg-muted">
@@ -113,8 +114,8 @@ export function ResolvedViewer({ mode, threshold }: ResolvedViewerProps) {
     [session.manifest.raw, perCanvas, session.modelType],
   );
 
-  // Clover feeds the manifest into @iiif/helpers/vault which may mutate the
-  // object in place. Pass a deep clone so our JSON display stays pristine.
+  // Clover may mutate the manifest object in place. Pass a deep clone so our
+  // JSON display stays pristine.
   const cloverManifest = useMemo(
     () => JSON.parse(JSON.stringify(manifest)) as typeof manifest,
     [manifest],
@@ -142,20 +143,7 @@ export function ResolvedViewer({ mode, threshold }: ResolvedViewerProps) {
       )}
 
       <main className="flex-1 min-h-0">
-        <CloverViewer
-          iiifContent={cloverManifest}
-          options={{
-            showTitle: false,
-            showIIIFBadge: false,
-            annotations: { motivations: ["tagging", "highlighting"] },
-            informationPanel: {
-              open: true,
-              renderToggle: true,
-              renderAbout: true,
-              renderAnnotation: true,
-            },
-          }}
-        />
+        <CloverViewer iiifContent={cloverManifest} header={false} fill />
       </main>
     </div>
   );
