@@ -94,11 +94,12 @@ export function Workbench() {
     [segmentKey],
   );
 
-  // A confidence change re-derives every base crop, so any stored tightened
-  // boxes (computed against the old crop) no longer apply — drop them all.
-  useEffect(() => {
+  const handleConfThresholdChange = useCallback((next: number) => {
+    setConfThreshold(next);
+    // A confidence change re-derives every base crop, so any stored tightened
+    // boxes (computed against the old crop) no longer apply — drop them all.
     setSegments({});
-  }, [confThreshold]);
+  }, []);
 
   const showResultFor = useCallback(
     async (image: IIIFImage) => {
@@ -203,6 +204,9 @@ export function Workbench() {
     setViewMode("single");
   }, []);
 
+  // Manifest URL + model type the auto-run batch last started for.
+  const autoStartedRef = useRef<string | null>(null);
+
   const handleModelChange = useCallback(
     (next: ModelType) => {
       if (next === modelType) return;
@@ -263,7 +267,6 @@ export function Workbench() {
   // model is ready. Keyed on manifest URL + model type (rather than the
   // manifest object) so a model switch on the same manifest re-triggers the
   // batch — `handleModelChange` resets the ref to release the guard.
-  const autoStartedRef = useRef<string | null>(null);
   useEffect(() => {
     if (!manifest || !manifestUrl || !isReady || manifest.images.length === 0) return;
     const key = `${manifestUrl}::${modelType}`;
@@ -289,6 +292,8 @@ export function Workbench() {
   // Re-detect the uploaded file when the model changes / finishes loading.
   // The manifest path is handled by the auto-run effect above (which re-keys
   // on modelType), so skip when a manifest is loaded to avoid racing it.
+  // Deliberately keyed on the model only, not on the image or detector.
+  /* oxlint-disable react/exhaustive-effect-dependencies, react-hooks/exhaustive-deps */
   useEffect(() => {
     if (!isReady || !imageSource || isDetecting) return;
     if (imageSource.iiifMetadata) return;
@@ -300,8 +305,8 @@ export function Workbench() {
         // Upload re-detect failures surface via the detector hook's `error`.
       }
     })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modelType, isReady]);
+  /* oxlint-enable react/exhaustive-effect-dependencies, react-hooks/exhaustive-deps */
 
   return (
     <div className="relative grid grid-cols-12 min-h-screen">
@@ -400,7 +405,7 @@ export function Workbench() {
               results={results}
               statuses={statuses}
               confThreshold={confThreshold}
-              onConfThresholdChange={setConfThreshold}
+              onConfThresholdChange={handleConfThresholdChange}
               onSelectImage={(image) => {
                 setViewMode('single');
                 void showResultFor(image);
@@ -419,7 +424,7 @@ export function Workbench() {
                   </a>
                 </span>
                 <a href="https://www.cogapp.com" target="_blank" rel="noopener noreferrer" aria-label="Cogapp" className="inline-block">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  {/* oxlint-disable-next-line nextjs/no-img-element */}
                   <img src="/cogapp-logo.svg" alt="Cogapp" className="h-4 w-auto" />
                 </a>
               </div>
@@ -434,7 +439,7 @@ export function Workbench() {
               hoveredDetectionId={hoveredDetectionId}
               onHoverDetection={setHoveredDetectionId}
               confThreshold={confThreshold}
-              onConfThresholdChange={setConfThreshold}
+              onConfThresholdChange={handleConfThresholdChange}
               segment={currentSegment}
               onSegmentChange={setCurrentSegment}
               modelType={modelType}

@@ -146,7 +146,7 @@ export function useColorChartDetector(
     if (autoLoad && detectorRef.current && !isReady && !isLoading) {
       loadModel();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // oxlint-disable-next-line react/exhaustive-effect-dependencies, react-hooks/exhaustive-deps
   }, [autoLoad, isReady, isLoading]);
 
   const detect = useCallback(

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Check, Copy, Crop, Loader2, RotateCcw } from "lucide-react";
 
@@ -62,10 +62,9 @@ export default function ResultView({
   const [segmenting, setSegmenting] = useState(false);
   const [segError, setSegError] = useState<string | null>(null);
   const [segProgress, setSegProgress] = useState(0);
-  // Module-level cache survives remounts; sync once so the download hint only
-  // shows before the first fetch.
-  const [modelLoaded, setModelLoaded] = useState(false);
-  useEffect(() => setModelLoaded(isSegmentModelLoaded()), []);
+  // Module-level cache survives remounts, so the download hint only shows
+  // before the first fetch.
+  const [modelLoaded, setModelLoaded] = useState(isSegmentModelLoaded);
 
   const visibleDetections = useMemo(
     () => (result?.detections ?? []).filter((d) => d.confidence >= confThreshold),
@@ -92,11 +91,13 @@ export default function ResultView({
   // Clear only the transient local UI state when the displayed image changes;
   // the refined box itself is keyed per image by the parent, so switching back
   // restores it. (A confidence change invalidates stored boxes in the parent.)
-  useEffect(() => {
+  const [shownResult, setShownResult] = useState(result);
+  if (result !== shownResult) {
+    setShownResult(result);
     setSegError(null);
     setSegProgress(0);
     setPacmanRun(0);
-  }, [result]);
+  }
 
   const effectiveCrop = useMemo(
     () =>
@@ -303,7 +304,7 @@ export default function ResultView({
 
                   {segment && (
                     <div className="flex items-start gap-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- data: URL, next/image can't optimize it */}
+                      {/* oxlint-disable-next-line nextjs/no-img-element -- data: URL, next/image can't optimize it */}
                       <img src={segment.maskDataUrl} alt="Segmentation matte" className="size-16 rounded border object-cover bg-muted" />
                       {/* <p className="text-xs text-muted-foreground">
                         {segment.tightened ? 'Tightened to ' : 'No suitable tightening identified.'}~{(segment.coverage * 100).toFixed(0)}%
@@ -360,15 +361,18 @@ export default function ResultView({
                     [...visibleDetections]
                       .sort((a, b) => b.confidence - a.confidence)
                       .map((det) => (
-                        <li
-                          key={det.id}
-                          onMouseEnter={() => onHoverDetection(det.id)}
-                          onMouseLeave={() => onHoverDetection(null)}
-                          className={[
-                            'flex items-center justify-between text-sm rounded px-2 py-1 cursor-pointer',
-                            hoveredDetectionId === det.id ? 'bg-muted' : 'hover:bg-muted/50',
-                          ].join(' ')}
-                        >
+                        <li key={det.id}>
+                          <button
+                            type="button"
+                            onMouseEnter={() => onHoverDetection(det.id)}
+                            onMouseLeave={() => onHoverDetection(null)}
+                            onFocus={() => onHoverDetection(det.id)}
+                            onBlur={() => onHoverDetection(null)}
+                            className={[
+                              'flex w-full items-center justify-between text-sm rounded px-2 py-1 cursor-pointer',
+                              hoveredDetectionId === det.id ? 'bg-muted' : 'hover:bg-muted/50',
+                            ].join(' ')}
+                          >
                           <Badge
                             className="text-white border-transparent"
                             style={{ backgroundColor: confidenceColor(det.confidence) }}
@@ -377,6 +381,7 @@ export default function ResultView({
                             {det.className}
                           </Badge>
                           <span className="text-muted-foreground">{(det.confidence * 100).toFixed(1)}%</span>
+                          </button>
                         </li>
                       ))
                   )}

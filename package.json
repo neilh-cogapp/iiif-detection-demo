@@ -6,7 +6,9 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -37,8 +39,8 @@
     "@types/nprogress": "^0.2.3",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^9.39.5",
-    "eslint-config-next": "16.5.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   }

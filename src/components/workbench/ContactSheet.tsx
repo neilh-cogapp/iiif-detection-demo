@@ -69,7 +69,7 @@ function Cell({
         aria-label={`View ${image.label}`}
       >
         {thumbUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
+          // oxlint-disable-next-line nextjs/no-img-element
           <img
             src={thumbUrl}
             alt={image.label}

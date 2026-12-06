@@ -36,7 +36,7 @@ export default function ThumbnailRow({
       >
         <div className="size-12 shrink-0 rounded bg-muted overflow-hidden border">
           {image.thumbnailUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
+            // oxlint-disable-next-line nextjs/no-img-element
             <img
               src={image.thumbnailUrl}
               alt=""
