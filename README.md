@@ -1,26 +1,19 @@
-# In-browser colour chart detection demo
+# IIIF colour chart detection demo
 
-## Development
+Finds colour charts in IIIF images and suggests a crop that removes them. Detection runs in the browser with RF-DETR models, so images never leave the user's machine.
 
-```bash
-pnpm install          # from the repo root
-pnpm dev              # http://localhost:3000 (uses --webpack)
-pnpm build            # production build
-pnpm lint             # ESLint
-pnpm test:e2e         # Playwright e2e
-```
-
-## Configuration
-
-All environment variables are optional. Copy the example and edit if needed:
+## Run it
 
 ```bash
-cp .env.example .env.local
+pnpm install
+cp .env.example .env.local   # then fill in the R2 values
+pnpm dev                     # http://localhost:3000
 ```
 
-| Variable                 | Purpose                                          |
-|--------------------------|--------------------------------------------------|
-| `NEXT_PUBLIC_MODEL_TYPE` | Startup default model (switchable live in the UI) |
-| `NEXT_PUBLIC_DEBUG_LOG`  | Set to `1` to POST detections to `/api/debug-log` |
+Other scripts: `pnpm build`, `pnpm lint`, `pnpm test:e2e`.
 
-`NEXT_PUBLIC_*` values are inlined at build time — rebuild after changing them.
+## Models
+
+The app loads model weights through `/api/models`, which redirects to a private Cloudflare R2 bucket. Set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, and `R2_SECRET_ACCESS_KEY` in `.env.local`. The weights aren't in this repo.
+
+See `.env.example` for the other optional settings.
