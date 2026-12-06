@@ -411,7 +411,7 @@ export function Workbench() {
               <EmptyState onLoadExample={handleLoadManifestUrl} />
               {/* Anchored footer — `mt-auto` in the flex-col main pushes this
                   to the bottom of the viewport on the empty/landing state. */}
-              <div className="mt-auto pt-6 flex items-end justify-between gap-3 text-s text-muted-foreground">
+              <div className="mt-auto pt-6 flex items-end justify-between gap-3 text-sm text-muted-foreground">
                 <span>
                   Questions?{' '}
                   <a href="mailto:iiif@cogapp.com" className="underline hover:text-foreground">
