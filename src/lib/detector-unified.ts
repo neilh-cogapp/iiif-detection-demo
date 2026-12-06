@@ -140,12 +140,10 @@ export interface DetectorConfig {
 
 // Model artifacts are served from a private R2 bucket via the /api/models/
 // route, which 302-redirects each file request to a presigned URL. The route
-// expects /api/models/<modelKey>/<file> — the same per-model folder layout the
-// training pipeline uploads (see packages/ml-training/scripts/r2_storage.py).
+// expects /api/models/<modelKey>/<file>, one bucket folder per model.
 const MODELS_BASE_PATH = "/api/models/";
 
-// Per-model R2 keys. These match the bucket sub-prefixes the training pipeline
-// uploads to (WEB_MODEL_KEYS in run_pipeline.py).
+// Per-model R2 keys, matching the bucket folder names.
 export const DEFAULT_MODELS: Record<ModelType, string> = {
   // RF-DETR points at the transformers>=5.9.0 (native rf_detr) exports — the
   // "-hf" R2 keys — consumed by the AutoModel path. The legacy raw-export keys

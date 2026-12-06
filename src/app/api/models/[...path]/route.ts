@@ -13,8 +13,8 @@ import { NextResponse } from "next/server";
 // in the Cloudflare dashboard (R2 → bucket → Settings → CORS Policy).
 
 // Model keys the web app may request — mirrors DEFAULT_MODELS in
-// detector-unified.ts and WEB_MODEL_KEYS in the training pipeline. Acts as an
-// allowlist so this route can't be used to presign arbitrary bucket objects.
+// detector-unified.ts. Acts as an allowlist so this route can't be used to
+// presign arbitrary bucket objects.
 const ALLOWED_MODELS = new Set([
   // transformers>=5.9.0 (native rf_detr) exports — the keys the web app's
   // RF-DETR models point at (DEFAULT_MODELS in detector-unified.ts).
@@ -41,7 +41,7 @@ function getClient(): S3Client {
   if (!accountId || !accessKeyId || !secretAccessKey) {
     throw new Error(
       "R2 storage is not configured — set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID " +
-        "and R2_SECRET_ACCESS_KEY (see apps/web/.env.example).",
+        "and R2_SECRET_ACCESS_KEY (see .env.example).",
     );
   }
 

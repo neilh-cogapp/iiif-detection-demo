@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   }
 
   const payload = await request.json();
-  const logPath = path.resolve(process.cwd(), "../../debug.log");
+  const logPath = path.resolve(process.cwd(), "debug.log");
   const entry = `${new Date().toISOString()} ${JSON.stringify(payload)}\n`;
 
   await mkdir(path.dirname(logPath), { recursive: true });
